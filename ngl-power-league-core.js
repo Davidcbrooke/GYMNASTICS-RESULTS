@@ -5,8 +5,8 @@
 const GENDERS = ['Boys','Girls'], AGES = ['6-8','9-11','12-14','15+'], HRS = ['2-5','6-10'];
 /* Challenges. dir: 1 = higher is better, -1 = lower is better. off: added before rating (pike reach can be below the toes). */
 const CH = [
-  {k:'sprint', n:'10m Sprint', stat:'SPD', unit:'s', dir:-1, step:0.01,
-   ok:['Standing start behind the line, no rocking start','Time from first movement to chest crossing the 10m line'],
+  {k:'sprint', n:'12m Sprint', stat:'SPD', unit:'s', dir:-1, step:0.01,
+   ok:['Standing start behind the line, no rocking start','Time from first movement to chest crossing the 12m line'],
    no:['False or flying start','Start or finish line out of shot']},
   {k:'jump', n:'Standing Long Jump', stat:'POW', unit:'cm', dir:1, step:1,
    ok:['Both feet behind the line, two-foot take-off, no step','Must stick the landing and hold for 2 seconds','Measured from the line to the back of the nearest heel'],
@@ -32,11 +32,8 @@ const CH = [
   {k:'rope', n:'5m Straddle Rope Climb', stat:'STR', unit:'s', dir:-1, step:0.01,
    ok:['Feet off the floor, legs held in straddle the whole climb','Arms only','Time from leaving the floor to a hand touching the 5m mark'],
    no:['Legs touching or wrapping the rope','Legs dropping out of straddle']},
-  {k:'splits', n:'Oversplit Blocks', stat:'FLX', unit:'cm', dir:1, step:1,
-   ok:['Front heel on a stack of blocks, back leg straight behind','Hips square and down on the floor, held for 2 seconds','Left or right leg, whichever is better: measure the total height of the blocks in cm'],
-   no:['Bent front or back knee','Hips lifted off the floor or turned out']},
-  {k:'mush', n:'Mushroom Circles in 30s', stat:'CTL', unit:'reps', dir:1, step:1,
-   ok:['Hands on the mushroom, legs straight and together','Every full circle counts'],
+  {k:'mush', n:'Max Circles', stat:'CTL', unit:'reps', dir:1, step:1,
+   ok:['Hands on the mushroom, legs straight and together','Count every full circle until the gymnast stops or comes off'],
    no:['Feet or legs touching the mushroom or floor: that circle doesn’t count']},
   {k:'vsit', n:'V-Sit Hold on Beam', stat:'BAL', unit:'s', dir:1, step:1,
    ok:['On a low beam for safety','Legs straight and together, lifted into a V with the chest towards the knees','No hands: hands off the beam','Time runs until the shape breaks'],
@@ -45,9 +42,9 @@ const CH = [
    ok:['Arms straight, legs together, straight body','Freestanding: no wall','Time starts when the feet come together at the top'],
    no:['Walking on the hands, legs apart or bent arms','Time stops when the gymnast moves or comes down']}
 ];
-const STATS = ['SPD','POW','STR','FLX','BAL','CTL'];
+const STATS = ['SPD','POW','STR','BAL','CTL'];
 /* Line icons (48x48, stroke = currentColor) and short labels for each challenge. */
-const SHORT = {overall:'Overall', sprint:'Sprint', jump:'Long Jump', tuck:'Tuck Jumps', push:'Push-ups', pull:'Pull-ups', chin:'Chin-ups', dips:'Dips', muscle:'Muscle-ups', rope:'Rope Climb', splits:'Splits', mush:'Mushroom', vsit:'V-Sit', hand:'Handstand'};
+const SHORT = {overall:'Overall', sprint:'Sprint', jump:'Long Jump', tuck:'Tuck Jumps', push:'Push-ups', pull:'Pull-ups', chin:'Chin-ups', dips:'Dips', muscle:'Muscle-ups', rope:'Rope Climb', mush:'Max Circles', vsit:'V-Sit', hand:'Handstand'};
 const P = d => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   overall: P('<path d="M16 8h16v9a8 8 0 0 1-16 0z"/><path d="M16 11h-5a5 5 0 0 0 6 8M32 11h5a5 5 0 0 1-6 8"/><path d="M24 25v7M18 40h12M20 40l1-8h6l1 8"/>'),
@@ -60,7 +57,6 @@ const ICON = {
   chin: P('<path d="M6 7h36"/><path d="M19 7c-3 5-2 9 2 11M29 7c3 5 2 9-2 11"/><circle cx="24" cy="18" r="3.5"/><path d="M24 22v12M24 34l-3 9M24 34l3 9"/>'),
   muscle: P('<path d="M16 3v10M32 3v10"/><circle cx="16" cy="16" r="3"/><circle cx="32" cy="16" r="3"/><circle cx="24" cy="9" r="3.5"/><path d="M16 19v6h16v-6"/><path d="M24 13v18M24 31l-4 11M24 31l4 11"/>'),
   rope: P('<path d="M24 3v42" stroke-dasharray="2 3"/><circle cx="24" cy="11" r="3.5"/><path d="M24 15v12"/><path d="M24 17l-3-4M24 17l3-4"/><path d="M24 27l-14 4M24 27l14 4"/><path d="M38 6h6M38 6v6" stroke-width="2.5"/>'),
-  splits: P('<path d="M4 42h40"/><path d="M32 42v-8h12v8M32 38h12"/><circle cx="20" cy="22" r="3.5"/><path d="M20 26v10"/><path d="M20 36l18-2M20 36L5 41"/><path d="M20 29l-6-5M20 29l6-5"/>'),
   mush: P('<path d="M12 36c0-6 5-9 12-9s12 3 12 9z"/><path d="M20 36v6h8v-6"/><path d="M14 42h20"/><circle cx="24" cy="16" r="3.5"/><path d="M24 20v7"/><path d="M27 22c8-2 14 0 16 2"/><path d="M8 16a17 9 0 0 1 32 0" stroke-dasharray="3 4"/><path d="M37 13l3 3-4 1"/>'),
   vsit: P('<path d="M4 34h40"/><path d="M14 34v10M34 34v10"/><circle cx="16" cy="12" r="3.5"/><path d="M17 16l7 16"/><path d="M24 32l16-14"/><path d="M19 21l-7 4M20 22l7-1"/>'),
   hand: P('<path d="M24 5v24"/><circle cx="24" cy="32" r="3.5"/><path d="M24 26l-6 14M24 26l6 14"/><path d="M8 42h32"/>')

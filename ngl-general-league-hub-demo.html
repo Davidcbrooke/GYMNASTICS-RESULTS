@@ -554,7 +554,7 @@ function isBoy(id){ return GYM[id] && GYM[id].discipline === "MAG"; }
 function plFor(id){ return PL.byGym[id] || null; }
 function demoPL(){
   function seeded(n){ var x = Math.sin(n * 9.17) * 10000; return x - Math.floor(x); }
-  var base = {sprint:2.3, jump:175, tuck:22, push:20, pull:8, chin:10, dips:9, muscle:4, rope:14, splits:20, mush:12, vsit:25, hand:9};
+  var base = {sprint:2.3, jump:175, tuck:22, push:20, pull:8, chin:10, dips:9, muscle:4, rope:14, mush:12, vsit:25, hand:9};
   var list = [];
   for(var i = 0; i < 12; i++){
     var r = {};
