@@ -73,13 +73,27 @@ body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; backgr
 </div>
 <script>
 var DB_URL = 'https://saadi-rotation-default-rtdb.europe-west1.firebasedatabase.app';  // sponsor logos
-var FS_URL = 'https://firestore.googleapis.com/v1/projects/ngl-schools/databases/(default)/documents/rotaLive/';
-var FS_KEY = 'AIzaSyBK8gNFh4lYv6829YRFm-7Ia0tzh_RwMKQ';
+// The live copy is saved by the planner in the NGL app (Club Hub database). Clubs that last saved in the old
+// planner (NGL Schools database) still work: whichever copy is newer is shown.
+var FS_SOURCES = [
+  {url: 'https://firestore.googleapis.com/v1/projects/ngl-club-hub-staging/databases/(default)/documents/rotaLive/', key: 'AIzaSyCLsxitgoWUWjDwcQhSK6nThUQuPi7mKxM'},
+  {url: 'https://firestore.googleapis.com/v1/projects/ngl-schools/databases/(default)/documents/rotaLive/', key: 'AIzaSyBK8gNFh4lYv6829YRFm-7Ia0tzh_RwMKQ'}
+];
 var TERM = null;
+async function fetchOne(src, c){
+  try {
+    var r = await fetch(src.url + encodeURIComponent(c) + '?key=' + src.key);
+    if(!r.ok) return null;
+    var d = await r.json(), f = d.fields || {};
+    if(!f.json) return null;
+    return {f: f, at: Date.parse((f.updatedAt && f.updatedAt.timestampValue) || d.updateTime || '') || 0};
+  } catch(e){ return null; }
+}
 async function fetchLive(c){
-  var r = await fetch(FS_URL + encodeURIComponent(c) + '?key=' + FS_KEY);
-  if(!r.ok) return null;
-  var d = await r.json(), f = d.fields || {};
+  var got = (await Promise.all(FS_SOURCES.map(function(s){ return fetchOne(s, c); }))).filter(Boolean);
+  if(!got.length) return null;
+  got.sort(function(a, b){ return b.at - a.at; });
+  var f = got[0].f;
   var s = function(k){ return f[k] && f[k].stringValue || ''; };
   TERM = s('term') ? JSON.parse(s('term')) : null;
   return {clubName: s('clubName'), rota: s('json') ? JSON.parse(s('json')) : null};
