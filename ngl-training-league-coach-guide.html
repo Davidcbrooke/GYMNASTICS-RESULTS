@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>NGL Training League · Coach Guide</title>
+<!-- Source of ngl-training-league-coach-guide.pdf. The challenge table is built from ngl-power-league-core.js,
+     so it always matches the live rules. To rebuild the PDF: chrome --headless --no-pdf-header-footer --print-to-pdf=ngl-training-league-coach-guide.pdf ngl-training-league-coach-guide.html -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Roboto,Arial,sans-serif;color:#1f2733;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;background:#fff}
+.bar{display:flex;height:3mm}.bar i{flex:1}
+.head{display:flex;gap:5mm;align-items:center;padding:5mm 9mm 0}
+.head img{width:34mm}
+h1{font-family:'Roboto Condensed',Arial,sans-serif;font-weight:900;font-size:25pt;margin:0;color:#28225C;line-height:1}
+h1 span{color:#0071B3}
+.head p{margin:1.2mm 0 0;font-size:9pt;color:#444;line-height:1.35}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm;padding:4mm 9mm 0}
+.step{border:1px solid #d6dce4;border-top:3px solid #0071B3;border-radius:2.5mm;padding:2.5mm 3mm}
+.step h3{margin:0 0 1mm;font-size:10pt;font-weight:700;display:flex;align-items:center;gap:1.8mm}
+.step h3 b{display:inline-flex;width:5mm;height:5mm;border-radius:50%;background:#0071B3;color:#fff;font-size:7.5pt;align-items:center;justify-content:center}
+ul{margin:0;padding-left:4mm}
+.step li{font-size:7.6pt;line-height:1.3;margin:0}
+.ch-head{display:flex;justify-content:space-between;align-items:baseline;padding:4mm 9mm 1.5mm}
+.ch-head h2{font-family:'Roboto Condensed',Arial,sans-serif;font-weight:900;font-size:13pt;margin:0;color:#28225C}
+.ch-head>span{font-size:8.3pt;color:#555}
+table{border-collapse:collapse;margin:0 9mm;width:calc(100% - 18mm)}
+th{font-size:7.8pt;letter-spacing:.06em;text-align:left;color:#fff;padding:1.6mm 2.5mm}
+th:nth-child(1){background:#28225C;width:22%}th:nth-child(2){background:#1e7d3a;width:44%}th:nth-child(3){background:#c6152e}
+td{vertical-align:top;padding:1.4mm 2.5mm;border-bottom:1px solid #d6dce4;font-size:7.6pt;line-height:1.28}
+tr:nth-child(even) td{background:#f3f6f9}
+.nm{display:flex;gap:2.5mm}
+.nm svg{width:7mm;height:7mm;flex:none;color:#0071B3;margin-top:.5mm}
+.nm b{display:block;font-size:9pt;color:#0a2540}
+.nm small{font-size:7.3pt;color:#666}
+.note{position:absolute;right:9mm;bottom:27mm;font-size:7.2pt;color:#555;text-align:right}
+.foot{position:absolute;left:0;right:0;bottom:0;height:24mm;background:#0071B3;border-top-left-radius:60% 100%;display:flex;align-items:center;justify-content:space-between;padding:0 12mm 0 8mm}
+.foot img{width:40mm}
+.foot p{color:#fff;font-size:12pt;margin:0;line-height:1.35}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bar"><i style="background:#E8559A"></i><i style="background:#F8D438"></i><i style="background:#E88230"></i><i style="background:#0071B3"></i><i style="background:#01AFB8"></i><i style="background:#3BAA4A"></i><i style="background:#7A4C9E"></i></div>
+  <div class="head">
+    <img src="brand/ngl-logo-full.png" alt="NGL">
+    <div>
+      <h1>Training League · <span>Coach Guide</span></h1>
+      <p>Boys and girls. <span class="count"></span> challenges filmed in training, open all season. Included with the NGL General annual licence.<br>Print this and keep it with your filming kit.</p>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><h3><b>1</b>Before you film</h3><ul><li>Parent consent given for every gymnast filmed</li><li>Use a club device if you can</li><li>Club kit, nothing loose</li><li>No other children in shot</li><li>Mats in place; beam challenges on a low beam</li></ul></div>
+    <div class="step"><h3><b>2</b>Film it</h3><ul><li>Phone fixed, side-on, whole body in shot</li><li>One continuous take, no edits</li><li>Say the gymnast’s name and the challenge at the start</li><li>Tape or line in shot for distances</li><li>Up to 2 attempts; the best valid one counts</li></ul></div>
+    <div class="step"><h3><b>3</b>Send it to NGL</h3><ul><li>Email <b>admin@nationalgymnasticsleague.co.uk</b>, or use “Email videos” in your Club Hub</li><li>For each video: first name, surname initial, boy or girl, BG number, age group, training hours, challenge</li><li>Confirm parent consent has been given</li></ul></div>
+    <div class="step"><h3><b>4</b>After sending</h3><ul><li>Delete the video from your device and sent email once it’s sent</li><li>NGL grades it, adds the result to the live table and their NGL Profile Card</li><li>NGL deletes the video within 14 days of the result going in</li><li>Never post videos online</li></ul></div>
+  </div>
+  <div class="ch-head"><h2>The <span class="count"></span> challenges</h2><span>One set of rules for every age. Anyone can try any challenge; one they can’t do yet is just left out.</span></div>
+  <table><thead><tr><th>CHALLENGE</th><th>COUNTS</th><th>DOESN’T COUNT</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="note">Separate boys’ and girls’ leagues by age group (6–8 · 9–11 · 12–14 · 15+) and training hours (2–5 · 6–10). Only first names and surname initials are shown.</div>
+  <div class="foot"><img src="brand/ngl-logo-full.png" alt="NGL"><p>Exclusively for<br>British Gymnastics Clubs</p></div>
+</div>
+<script src="ngl-power-league-core.js"></script>
+<script>
+(function(){
+  var L = window.NGLPowerLeague, esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+  var what = function(c){ return (c.dir < 0 ? 'Fastest time' : c.unit === 's' ? 'Longest time' : 'Most ' + c.unit) + (c.unit === 's' ? ' (s)' : '') + ' · ' + c.stat; };
+  var li = function(a){ return '<ul>' + (a || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; };
+  document.querySelectorAll('.count').forEach(function(e){ e.textContent = L.CH.length; });
+  document.getElementById('rows').innerHTML = L.CH.map(function(c){
+    return '<tr><td><div class="nm">' + (L.ICON[c.k] || '') + '<div><b>' + esc(c.n) + '</b><small>' + what(c) + '</small></div></div></td><td>' + li(c.ok) + '</td><td>' + li(c.no) + '</td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
