@@ -36,6 +36,7 @@
     const ov = [...document.querySelectorAll('a')].find(a => a.innerText.trim() === 'Events Overview'); if(ov){ ov.click(); await sleep(2500); }
     // Collect every event row across the pages of the overview: reference, date and JustGo's internal id
     const events = {}; let guard = 0, before = -1;
+    const topRef = () => { const tr = [...document.querySelectorAll('tr')].find(r => r.offsetParent && /^EV\d{6}/.test(r.innerText.trim())); return tr ? tr.innerText.trim().slice(0, 8) : ''; };
     const first = [...document.querySelectorAll('a[title="First"]')].find(a => a.offsetParent); if(first){ first.click(); await sleep(1500); }
     while(guard++ < 15){
       [...document.querySelectorAll('tr')].forEach(tr => {
@@ -45,7 +46,11 @@
       });
       if(Object.keys(events).length === before) break; before = Object.keys(events).length;
       const next = [...document.querySelectorAll('a[title="Next"]')].find(a => a.offsetParent && !/disabled/i.test(a.className));
-      if(!next) break; next.click(); await sleep(1500);
+      if(!next) break;
+      // wait for the next page to load (up to 15s): a fixed 1.5s pause stopped the list at page 1 when MyBG was slow
+      const was = topRef(); next.click();
+      for(let i = 0; i < 30 && topRef() === was; i++) await sleep(500);
+      await sleep(700);
     }
     const cutoff = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
     const list = Object.values(events).filter(e => e.date >= cutoff).sort((a, b) => a.date.localeCompare(b.date));
