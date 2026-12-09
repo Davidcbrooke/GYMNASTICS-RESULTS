@@ -1,1019 +1,378 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>NGL Live 2027 — Results, League &amp; Qualifiers</title>
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NGL Live 2027 · Results, League Table and Road to the National Finals</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700;900&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --navy: #1a2340; --accent: #c8102e; --accent-light: rgba(200,16,46,0.08);
-    --gold: #b8972a; --off-white: #f7f8fa; --border: #e2e6ed;
-    --text: #1a2340; --text-mid: #4a5568; --text-light: #8a96a8;
-    --shadow: 0 2px 12px rgba(26,35,64,0.08);
-    --green: #16a34a; --green-light: rgba(22,163,74,0.08);
-    --red-light: rgba(200,16,46,0.06);
-  }
-  body { font-family:Roboto,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui, sans-serif; background: var(--off-white); color: var(--text); min-height: 100vh; }
-  .app { display: flex; min-height: 100vh; }
-  .sidebar { width: 260px; min-width: 260px; background: var(--navy); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .sidebar-header { padding: 24px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-  .sidebar-title { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
-  .sidebar-subtitle { font-size: 17px; font-weight: 700; color: #fff; line-height: 1.3; }
-  .live-badge { display:inline-flex; align-items:center; gap:5px; margin-top:8px; font-size:10px; font-weight:700; color:#22c55e; text-transform:uppercase; letter-spacing:0.08em; }
-  .live-dot { width:6px; height:6px; border-radius:50%; background:#22c55e; animation:pulse 1.4s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
-  .tab-bar { display: flex; border-bottom: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap; }
-  .tab-btn { flex: 1; padding: 10px 6px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.4); background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; text-align: center; min-width: 60px; }
-  .tab-btn:hover { color: rgba(255,255,255,0.7); }
-  .tab-btn.active { color: #fff; border-bottom-color: var(--accent); }
-  .sidebar-status { padding: 10px 14px; margin: 10px 14px 0; background: rgba(255,255,255,0.06); border-radius: 8px; font-size: 12px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 8px; }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .status-dot.loading { background: #FFB800; animation: pulse 1s infinite; }
-  .status-dot.ok { background: #22c55e; }
-  .status-dot.error { background: var(--accent); }
-  .refresh-btn { margin: 8px 14px 0; padding: 8px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; width: calc(100% - 28px); transition: all 0.15s; }
-  .refresh-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
-  .comp-list { padding: 8px 0; flex: 1; }
-  .comp-item { padding: 10px 20px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; }
-  .comp-item:hover { background: rgba(255,255,255,0.05); }
-  .comp-item.active { background: rgba(255,255,255,0.08); border-left-color: var(--accent); }
-  .comp-name { font-size: 13px; font-weight: 600; color: #fff; }
-  .comp-date { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
-  .comp-count { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 2px; }
-  .no-comps { padding: 20px; text-align: center; color: rgba(255,255,255,0.3); font-size: 13px; line-height: 1.6; }
-  .side-info { padding: 16px 20px; flex: 1; }
-  .side-info-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px; }
-  .side-info-text { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.7; }
-  .side-stat { margin-top: 16px; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 12px 14px; }
-  .side-stat-num { font-size: 24px; font-weight: 800; color: #fff; }
-  .side-stat-lbl { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .main-header { background: #fff; border-bottom: 1px solid var(--border); padding: 20px 28px; box-shadow: var(--shadow); }
-  .main-title { font-size: 20px; font-weight: 700; color: var(--navy); }
-  .main-meta { font-size: 13px; color: var(--text-light); margin-top: 3px; }
-  .filters-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-  .filter-group { display: flex; flex-direction: column; gap: 4px; }
-  .filter-label { font-size: 10px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.08em; }
-  .filter-select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--text); background: var(--off-white); outline: none; cursor: pointer; min-width: 120px; max-width: 170px; }
-  .filter-search { padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--text); background: var(--off-white); outline: none; min-width: 150px; }
-  .clear-btn { padding: 7px 14px; background: transparent; border: 1px solid var(--border); border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--text-mid); cursor: pointer; align-self: flex-end; transition: all 0.15s; }
-  .clear-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .active-filters { padding: 8px 28px; background: var(--accent-light); border-bottom: 1px solid rgba(200,16,46,0.12); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .active-filters-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-right: 4px; }
-  .filter-tag { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid rgba(200,16,46,0.25); color:var(--accent); font-size:11px; font-weight:600; padding:3px 8px; border-radius:14px; }
-  .filter-tag button { background:none; border:none; color:var(--accent); cursor:pointer; font-size:13px; line-height:1; }
-  .results-area { padding: 20px 28px; overflow-y: auto; flex: 1; }
-  .results-summary { font-size: 12px; color: var(--text-light); margin-bottom: 10px; }
-  .results-summary span { font-weight: 700; color: var(--navy); }
-  .profile-overlay { position: fixed; inset: 0; background: rgba(26,35,64,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
-  .profile-modal { background: #fff; border-radius: 16px; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(26,35,64,0.3); }
-  .profile-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 24px 28px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; }
-  .profile-id { font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; }
-  .profile-club { font-size: 18px; font-weight: 700; color: var(--navy); margin-top: 2px; }
-  .profile-close { background: none; border: none; font-size: 22px; color: var(--text-light); cursor: pointer; line-height: 1; padding: 4px; }
-  .profile-close:hover { color: var(--accent); }
-  .profile-body { padding: 24px 28px; }
-  .profile-details { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-  .profile-pill { background: var(--off-white); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; }
-  .profile-pill-label { font-size: 9px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; }
-  .profile-pill-value { font-size: 13px; font-weight: 700; color: var(--navy); }
-  .profile-section { margin-bottom: 24px; }
-  .profile-section-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--navy); }
-  .best-scores-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
-  .best-score-card { background: var(--off-white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; text-align: center; }
-  .best-score-apparatus { font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
-  .best-score-value { font-size: 20px; font-weight: 800; color: var(--navy); }
-  .best-score-card.top { border-color: var(--gold); background: rgba(184,151,42,0.06); }
-  .best-score-card.top .best-score-value { color: var(--gold); }
-  .profile-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .profile-table th { padding: 8px 12px; text-align: left; font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); }
-  .profile-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
-  .profile-table tr:last-child td { border-bottom: none; }
-  .best-marker { color: var(--gold); font-weight: 700; font-size: 11px; margin-left: 4px; }
-  .chart-wrap { position: relative; height: 180px; margin-top: 4px; }
-  .total-row { background: var(--navy); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
-  .total-row-label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.7); }
-  .total-row-value { font-size: 22px; font-weight: 800; color: #fff; }
-  .apparatus-section { margin-bottom: 24px; }
-  .apparatus-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .apparatus-name { font-size: 14px; font-weight: 700; color: var(--navy); }
-  .apparatus-count { font-size: 11px; color: var(--text-light); }
-  .results-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .results-table thead tr { background: var(--navy); }
-  .results-table th { padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; cursor: pointer; }
-  .results-table th.sorted { color: #fff; }
-  .sort-icon { opacity: 0.6; font-size: 9px; margin-left: 3px; }
-  .results-table td { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
-  .results-table tr:last-child td { border-bottom: none; }
-  .results-table tr:hover td { background: var(--off-white); }
-  .rank-cell { font-weight: 800; color: var(--text-light); }
-  .rank-1 { color: var(--gold); } .rank-2 { color: #8a9399; } .rank-3 { color: #a0634a; }
-  .score-cell, .total-cell { font-weight: 700; color: var(--navy); }
-  .apparatus-score { font-weight: 700; color: var(--navy); }
-  .apparatus-score.empty { color: var(--text-light); font-weight: 400; }
-  .badge { display:inline-block; background: var(--off-white); border:1px solid var(--border); border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--text-mid); }
-  .member-link { background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer; font-size:13px; padding:0; }
-  .no-results, .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
-  .empty-icon { font-size: 40px; margin-bottom: 12px; }
-  .empty-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
-  .empty-sub { font-size: 13px; color: var(--text-light); }
-  /* Qualifiers */
-  .qual-tab-section { background: #fff; border-bottom: 1px solid var(--border); }
-  .qual-tab-row { display: flex; padding: 0 28px; overflow-x: auto; }
-  .qual-tab-row::-webkit-scrollbar { display: none; }
-  .qual-level-row { border-bottom: 1px solid var(--border); }
-  .summary-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 28px 4px; }
-  .summary-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; box-shadow: var(--shadow); }
-  .summary-card-num { font-size: 22px; font-weight: 800; color: var(--navy); }
-  .summary-card-lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .summary-card.full .summary-card-num { color: var(--green); }
-  .apparatus-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 20px 28px; }
-  .apparatus-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); }
-  .apparatus-card-header { background: var(--navy); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .apparatus-card-title { font-size: 14px; font-weight: 700; color: #fff; }
-  .apparatus-card-sub { font-size: 11px; color: rgba(255,255,255,0.5); }
-  .qualifier-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-  .qualifier-table th { padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); }
-  .qualifier-table td { padding: 9px 12px; font-size: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  .qualifier-table tr:last-child td { border-bottom: none; }
-  .pos-cell { font-weight: 700; color: var(--text-light); font-size: 12px; }
-  .pos-1 { color: #b8972a; } .pos-2 { color: #8a9399; } .pos-3 { color: #a0634a; }
-  .qualified-badge { display: inline-block; background: var(--green-light); color: var(--green); border: 1px solid rgba(22,163,74,0.2); border-radius: 20px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
-  .promoted-badge { display: inline-block; background: rgba(184,151,42,0.1); color: var(--gold); border: 1px solid rgba(184,151,42,0.2); border-radius: 20px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
-  .tiebreak-note { font-size: 9px; color: var(--text-light); font-style: italic; margin-left: 3px; }
-  .member-cell { font-family: monospace; font-size: 11px; color: var(--text-mid); }
-  .next-up-row { background: rgba(255,184,0,0.05); }
-  .promoted-row { background: rgba(184,151,42,0.04); }
-  .unavail-row td { opacity: 0.45; }
-  .unavail-btn { padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: var(--off-white); color: var(--text-light); transition: all 0.15s; white-space: nowrap; }
-  .unavail-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--red-light); }
-  .restore-btn { padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 6px; cursor: pointer; border: 1px solid rgba(22,163,74,0.3); background: var(--green-light); color: var(--green); white-space: nowrap; }
-  .full-list-title { font-size: 15px; font-weight: 700; color: var(--navy); margin: 0 28px 12px; padding-bottom: 8px; border-bottom: 2px solid var(--navy); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .full-list-count { font-size: 12px; font-weight: 600; color: var(--text-light); background: var(--off-white); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; }
-  .full-table { width: calc(100% - 56px); margin: 0 28px 32px; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .full-table thead tr { background: var(--navy); }
-  .full-table th { padding: 10px 13px; text-align: left; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; }
-  .full-table td { padding: 10px 13px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  .apparatus-tag { display: inline-block; background: var(--accent-light); color: var(--accent); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
-  .unavail-section { margin: 0 28px 32px; }
-  .unavail-section-title { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
-  .unavail-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .unavail-table thead tr { background: var(--accent); }
-  .unavail-table th { padding: 10px 13px; text-align: left; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.8); text-transform: uppercase; }
-  .unavail-table td { padding: 10px 13px; font-size: 13px; border-bottom: 1px solid var(--border); }
-  .empty-msg { text-align: center; padding: 40px; color: var(--text-light); background: #fff; border-radius: 12px; box-shadow: var(--shadow); font-size: 14px; margin: 20px 28px; }
-  .export-bar { display: flex; gap: 12px; margin: 4px 28px 20px; flex-wrap: wrap; }
-  .export-btn { padding: 9px 16px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; border: none; background: #16a34a; color: #fff; }
-  .export-btn:hover { background: #15803d; }
-  .confirm-overlay { position: fixed; inset: 0; background: rgba(26,35,64,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .confirm-modal { background: #fff; border-radius: 16px; padding: 32px; max-width: 400px; width: 100%; box-shadow: 0 20px 60px rgba(26,35,64,0.3); text-align: center; }
-  .confirm-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
-  .confirm-sub { font-size: 13px; color: var(--text-mid); margin-bottom: 24px; line-height: 1.6; }
-  .confirm-btns { display: flex; gap: 10px; }
-  .confirm-yes { flex: 1; padding: 11px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .confirm-no { flex: 1; padding: 11px; background: var(--off-white); color: var(--text-mid); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .token-overlay { position: fixed; inset: 0; background: rgba(26,35,64,0.7); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .token-card { background: #fff; border-radius: 16px; padding: 32px; width: 100%; max-width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center; }
-  .token-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
-  .token-sub { font-size: 12px; color: var(--text-light); margin-bottom: 16px; line-height: 1.5; }
-  .token-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; margin-bottom: 10px; }
-  .token-btn { width: 100%; padding: 11px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
-  .token-cancel { width: 100%; padding: 9px; background: none; color: var(--text-light); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; cursor: pointer; }
-  @media (max-width: 768px) {
-    .app { flex-direction: column; }
-    .sidebar { width: 100%; height: auto; position: relative; }
-    .filters-bar { flex-direction: column; align-items: stretch; padding: 12px 16px; gap: 8px; }
-    .filter-group { width: 100%; }
-    .filter-select, .filter-search { min-width: unset; max-width: unset; width: 100%; }
-    .results-area { padding: 12px 16px; }
-    .main-header { padding: 16px; }
-    .active-filters { padding: 8px 16px; }
-    .summary-bar { grid-template-columns: repeat(2, 1fr); margin: 16px; }
-    .apparatus-grid { margin: 16px; }
-    .full-table { width: calc(100% - 32px); margin: 0 16px 24px; }
-    .full-list-title { margin: 0 16px 12px; }
-    .unavail-section { margin: 0 16px 24px; }
-  }
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="192x192" href="ngl-admin-icon-192.png">
-<link rel="apple-touch-icon" href="ngl-admin-icon-180.png">
-</head>
-<body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-title">NGL General League · 2027 Season</div>
-      <div class="sidebar-subtitle">Live Results &amp; League</div>
-      <div class="live-badge"><span class="live-dot"></span>Elevien-sourced</div>
-    </div>
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tab-competitions" onclick="switchTab('competitions')">Competitions</button>
-      <button class="tab-btn" id="tab-league" onclick="switchTab('league')">League Table</button>
-      <button class="tab-btn" id="tab-qualifiers" onclick="switchTab('qualifiers')">Qualifiers</button>
-    </div>
-    <div class="sidebar-status" id="sidebar-status">
-      <div class="status-dot loading" id="status-dot"></div>
-      <span id="status-text">Loading...</span>
-    </div>
-    <button class="refresh-btn" onclick="loadAll()">↻ Refresh</button>
-    <div id="sidebar-competitions"><div class="comp-list" id="comp-list"></div></div>
-    <div id="sidebar-league" style="display:none">
-      <div class="side-info">
-        <div class="side-info-title">National League Table</div>
-        <div class="side-info-text">Each gymnast's best score per apparatus across all General League competitions. Performance League results have their own table.</div>
-        <div class="side-stat"><div class="side-stat-num" id="league-gymnasts-num">—</div><div class="side-stat-lbl">Gymnasts</div></div>
-        <div class="side-stat" style="margin-top:8px"><div class="side-stat-num" id="league-comps-num">—</div><div class="side-stat-lbl">Competitions</div></div>
-      </div>
-    </div>
-    <div id="sidebar-qualifiers" style="display:none">
-      <div class="side-info">
-        <div class="side-info-title">National Finals Qualifiers</div>
-        <div class="side-info-text">Top places per apparatus, per level, per region. Min. 3 apparatus for eligibility.</div>
-      </div>
-    </div>
-  </aside>
-  <main class="main" id="main">
-    <div class="empty-state">
-      <div class="empty-icon">🏅</div>
-      <div class="empty-title">Loading competitions...</div>
-      <div class="empty-sub">Fetching synced Elevien data from GitHub, please wait.</div>
-    </div>
-  </main>
-<div class="ngl-promo" style="max-width:1100px;margin:22px auto 26px;padding:14px 18px;border-radius:14px;background:#14254a;color:#fff;font:600 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:center;text-align:center">
+:root{--navy:#28225c;--red:#c6152e;--blue:#0073b3;--grey:#e3e3e3;--ink:#1d1d2b;--soft:#f5f6fa;--green:#1a7f37;--amber:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;color:var(--ink);background:var(--soft);font-size:14px}
+.bar{display:flex;height:6px}.bar i{flex:1}
+.wrap{max-width:1100px;margin:0 auto}
+.example{background:#fbd43a;color:var(--navy);text-align:center;font-size:13px;font-weight:700;padding:7px 12px;display:none}
+header{background:var(--navy);color:#fff;padding:18px 20px 0}
+header .k{font:700 11px Roboto;letter-spacing:.18em;text-transform:uppercase;color:#9fd3ff}
+header h1{font:900 30px/1.05 'Roboto Condensed',Arial;text-transform:uppercase;margin:4px 0 6px}
+header p{margin:0;color:#d8d5ee;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font:900 24px 'Roboto Condensed',Arial}
+.stat span{font-size:12px;color:#d8d5ee}
+.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+.tabs button{border:0;background:rgba(255,255,255,.1);color:#fff;font:700 14px Roboto;padding:11px 18px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--soft);color:var(--navy)}
+.controls{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--grey);box-shadow:0 2px 8px rgba(40,34,92,.06)}
+.controls .wrap{padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;font:700 13px Roboto;color:var(--navy);padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+select,input{font:14px Roboto;border:1px solid #cfd0dc;border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink);max-width:100%}
+input{flex:1;min-width:190px}
+main .wrap{padding:16px 20px 40px}
+.intro{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;line-height:1.5;color:#444}
+.intro b{color:var(--navy)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#555;margin:0 0 12px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lvl{font:900 20px 'Roboto Condensed',Arial;text-transform:uppercase;color:var(--navy);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.lvl:before{content:'';width:22px;height:8px;border-radius:4px;background:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(40,34,92,.12);overflow:hidden;min-width:0}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--grey)}
+.ch b{font:900 16px 'Roboto Condensed',Arial;text-transform:uppercase;color:var(--navy)}
+.ch span{font-size:12px;color:#666;text-align:right}
+.regs{display:flex;gap:6px;flex-wrap:wrap;padding:7px 14px 0}
+.chip{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 8px;border-bottom:1px solid #f0f0f4;font-size:13px;vertical-align:middle}
+td.pos{width:34px;text-align:center;font-weight:700;color:var(--navy)}
+td.sc{text-align:right;font-weight:700;white-space:nowrap}
+td.sc small{display:block;font-weight:400;color:#888;font-size:11px}
+td.app{text-align:right;font-size:12px;color:#555;white-space:nowrap}
+.nm{font-weight:700;cursor:pointer}.nm:hover{color:var(--blue)}.cl{font-size:12px;color:#666}
+tr.in td{background:#f0f9f2}
+tr.in td.pos{color:var(--green)}
+tr.line td{border-top:3px dashed var(--red)}
+tr.m1 td.pos{color:#b8860b}tr.m2 td.pos{color:#7a7a7a}tr.m3 td.pos{color:#a0522d}
+.tag{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.t-in{background:var(--green);color:#fff}.t-lift{background:#fff4df;color:var(--amber)}
+.t-cap{background:#fdeef0;color:var(--red)}.t-next{background:#e8f2fb;color:var(--blue)}.t-wd{background:#eee;color:#666}
+tr.hl td{box-shadow:inset 4px 0 0 var(--red)}
+tr.dim td{opacity:.45}
+.more{display:block;width:100%;border:0;background:var(--soft);color:var(--navy);font:700 12px Roboto;padding:8px;cursor:pointer}
+.empty{background:#fff;border-radius:12px;padding:30px;text-align:center;color:#666}
+.rules{background:#fff;border-radius:12px;padding:14px 18px;margin-top:22px;font-size:13px;line-height:1.5}
+.rules h3{font:900 16px 'Roboto Condensed',Arial;text-transform:uppercase;color:var(--navy);margin:0 0 6px}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:6px}
+.comp{background:#fff;border:2px solid transparent;border-radius:12px;padding:11px 14px;cursor:pointer;box-shadow:0 1px 3px rgba(40,34,92,.12)}
+.comp.on{border-color:var(--blue)}
+.comp b{display:block;font:900 15px 'Roboto Condensed',Arial;text-transform:uppercase;color:var(--navy)}
+.comp span{font-size:12px;color:#666}
+.loading{padding:40px;text-align:center;color:#666}
+.ov{position:fixed;inset:0;background:rgba(20,16,50,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov.on{display:flex}
+.pr{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto}
+.pr .ch{position:sticky;top:0;background:#fff}
+.x{border:0;background:var(--soft);border-radius:8px;font:700 14px Roboto;padding:4px 10px;cursor:pointer}
+footer{text-align:center;color:#888;font-size:12px;padding:0 20px 30px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header h1{font-size:24px}
+ td.sc small{display:none}td.app{display:none}td{padding:7px 5px}.nm{font-size:13px}.key{font-size:11px}}
+</style></head><body>
+<div class="bar"><i style="background:#e84187"></i><i style="background:#fbd43a"></i><i style="background:#e8822f"></i><i style="background:#0073b3"></i><i style="background:#00aeb7"></i><i style="background:#6ba526"></i><i style="background:#8f286b"></i></div>
+<div class="example" id="example">EXAMPLE: these are the 2026 season's results, shown under the 2027 rules. The 2027 tables start with the first competition on 7 February.</div>
+<header><div class="wrap">
+<div class="k">NGL General League · 2027 season</div>
+<h1 id="title">Road to the National Finals</h1>
+<p id="sub"></p>
+<div class="stats">
+<div class="stat"><b id="s-in">–</b><span>gymnasts currently in a Finals place</span></div>
+<div class="stat"><b id="s-gym">–</b><span>gymnasts on the league table</span></div>
+<div class="stat"><b id="s-comps">–</b><span>competitions so far</span></div>
+<div class="stat"><b>26 Sep</b><span>last qualifying competition</span></div>
+</div>
+<div class="tabs" id="tabs"><button data-t="road" class="on">Road to the Finals</button><button data-t="league">National League Table</button><button data-t="comps">Competition Results</button></div>
+</div></header>
+<div class="controls"><div class="wrap">
+<div class="seg" id="g"><button data-v="Girls" class="on">Girls</button><button data-v="Boys">Boys</button></div>
+<div class="seg" id="lv"></div>
+<select id="age"><option value="">All ages</option><option>6-8</option><option>9-11</option><option>12-14</option><option>15+</option></select>
+<select id="hrs"><option value="">Both training divisions</option><option value="2-5 hrs">2-5 hours</option><option value="6-10 hrs">6-10 hours</option></select>
+<select id="reg"><option value="">All regions</option></select>
+<select id="club"><option value="">All clubs</option></select>
+<input id="q" placeholder="Find a gymnast or club">
+</div></div>
+<main><div class="wrap"><div id="out"><div class="loading">Loading results…</div></div></div></main>
+<div class="ngl-promo" style="max-width:1100px;margin:0 auto 22px;padding:14px 18px;border-radius:14px;background:var(--navy);color:#fff;font:600 15px/1.5 Roboto,Arial,sans-serif;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:center;text-align:center">
   <a href="https://www.nationalgymnasticsleague.co.uk/parents" target="_top" style="color:#fff">Parents &amp; gymnasts: results, league tables and the Training League in one place →</a>
   <a href="https://club.nationalgymnasticsleague.co.uk/#register" target="_top" style="color:#ffd7dd">Is your gymnast’s club in the NGL?</a>
 </div>
-<script>/* Inside the NGL Family Hub the parents banner isn't needed */ if(/[?&]family=1/.test(location.search)){var _p=document.querySelector('.ngl-promo'); if(_p) _p.style.display='none';}</script>
-</div>
-
-<div class="confirm-overlay" id="confirm-overlay" style="display:none">
-  <div class="confirm-modal">
-    <div class="confirm-title" id="confirm-title"></div>
-    <div class="confirm-sub" id="confirm-sub"></div>
-    <div class="confirm-btns">
-      <button class="confirm-no" onclick="closeConfirm()">Cancel</button>
-      <button class="confirm-yes" id="confirm-yes-btn">Confirm</button>
-    </div>
-  </div>
-</div>
-
-<div class="token-overlay" id="token-overlay" style="display:none">
-  <div class="token-card">
-    <div class="token-title">🔒 GitHub token needed</div>
-    <div class="token-sub">Marking a gymnast unavailable saves to your GitHub repo. Paste a GitHub token with repo write access (used only in this browser session, never stored).</div>
-    <input class="token-input" type="password" id="gh-token-input" placeholder="GitHub personal access token"/>
-    <button class="token-btn" onclick="submitToken()">Continue</button>
-    <button class="token-cancel" onclick="closeTokenPrompt()">Cancel</button>
-  </div>
-</div>
-
-<div class="profile-overlay" id="profile-overlay" style="display:none" onclick="closeProfile(event)">
-  <div class="profile-modal" id="profile-modal"></div>
-</div>
-
+<script>/* Inside the NGL Family Hub the parents banner isn't needed */ if (/[?&]family=1/.test(location.search)) document.querySelector(".ngl-promo").style.display = "none";</script>
+<footer>National Gymnastics League · Exclusively for British Gymnastics Clubs · Results from Elevien</footer>
+<div class="ov" id="ov"><div class="pr" id="pr"></div></div>
 <script>
-/* ── Config ── */
-var GITHUB_USER = "Davidcbrooke";
-var GITHUB_REPO = "GYMNASTICS-RESULTS";
-var BRANCH = "main";
-var DATA_DIR = "elevien-data-2027";         // separate folder for the 2027 season — never touches 2026 data
-var UNAVAIL_FILE = DATA_DIR + "/unavailable-live.json";
-var NAMES_FILE = "gymnast-names.xlsx";       // reused from repo root
-var CORRECTIONS_FILE = "corrections.json";   // reused from repo root
-var REASSIGN_FILE = "reassignments.json";    // reused from repo root
+/* ── Where the data comes from ──
+   Live: Elevien results synced into elevien-data-2027/*.json (same files and format as before).
+   Until the first 2027 competition is synced, the page shows the 2026 season's results (the *_results.xlsx files
+   in the repo root) as a labelled example of the 2027 rules. */
+const USER = "Davidcbrooke", REPO = "GYMNASTICS-RESULTS", BRANCH = "main", DATA_DIR = "elevien-data-2027";
+const RAW = `https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/`, API = `https://api.github.com/repos/${USER}/${REPO}/contents/`;
+const GIRLS_APP = ["Vault", "Uneven Bars", "Balance Beam", "Floor"], BOYS_APP = ["Floor", "Pommel", "Rings", "Vault", "Parallel Bars", "High Bar"];
+const PLACES = {Girls: 6, Boys: 3}, CAP = 2, RESERVES = 2, SHOW = 10;
+const REGC = {"East": "#c6152e", "West Midlands": "#0073b3", "Northern Ireland": "#6ba526", "South West": "#e8822f", "East Midlands": "#8f286b"};
+const SPARE = ["#00aeb7", "#e84187", "#28225c", "#5b6b00", "#7a4b00", "#444"];
+const AGES = ["6-8", "9-11", "12-14", "15+"];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const regColour = r => REGC[r] || (REGC[r] = SPARE[Object.keys(REGC).length % SPARE.length]);
 
-var RAW_BASE = "https://raw.githubusercontent.com/"+GITHUB_USER+"/"+GITHUB_REPO+"/"+BRANCH+"/";
-var API_BASE = "https://api.github.com/repos/"+GITHUB_USER+"/"+GITHUB_REPO+"/contents/";
+let names = {}, corrections = {}, reassign = {}, withdrawn = new Set(), comps = [], gymnasts = [], example = false;
+const st = {tab: "road", g: "Girls", lv: "", age: "", hrs: "", reg: "", club: "", q: "", open: {}, comp: 0, ev: "AA"};
 
-var GIRLS_APPARATUS = ["Floor","Uneven Bars","Vault","Balance Beam"];
-var BOYS_APPARATUS = ["Floor","Vault","Rings","Pommel","Parallel Bars","High Bar"];
-var QUALS_PER = 3;
-var qualsPerApp = {"Floor":3,"Uneven Bars":3,"Vault":3,"Balance Beam":3};
+const getJSON = (path) => fetch(API + path + "?ref=" + BRANCH, {headers: {Accept: "application/vnd.github.v3+json"}}).then(r => r.ok ? r.json() : null).catch(() => null);
+const b64json = d => { try { return JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, ""))))); } catch (e) { return {}; } };
 
-/* ── State ── */
-var competitions = [];       // [{name,date,displayDate,sourceTournamentId,sheets:[{apparatus,entries:[...]}],totalEntries}]
-var activeCompIdx = -1;
-var activeTab = "competitions";
-var compSortState = {apparatus:{},dir:1};
-var leagueSortCol = "total";
-var leagueSortDir = 1;   // 1 = highest score first (A–Z for text columns)
-var namesLookup = {};
-var corrections = {};
-var reassignments = {};
-var unavailIds = new Set();
-var unavailSha = null;
-var pendingFn = null;
-var ghToken = "";
-var pendingTokenFn = null;
-
-var qualLevels = [];
-var qualRegions = [];
-var activeQualLevel = "";
-var activeQualRegion = "";
-var qualMinApparatus = 3;
-var currentQ = [];
-
-function freshFilters(){ return {gender:"ALL",apparatus:"ALL",ageCategory:"ALL",level:"ALL",country:"ALL",region:"ALL",trainingHrs:"ALL",memberSearch:"",memberSearchMode:"filter"}; }
-var compFilters = freshFilters();
-var leagueFilters = freshFilters();
-var FILTER_LABELS = {gender:"Gender",apparatus:"Apparatus",ageCategory:"Age Cat.",level:"Level",country:"Country",region:"Region",trainingHrs:"Training Hrs"};
-
-function setStatus(state,msg){
-  document.getElementById("status-dot").className="status-dot "+state;
-  document.getElementById("status-text").textContent=msg;
+function normRegion(v) { v = String(v || "").trim(); return /n(orthern|\.)\s*ireland/i.test(v) ? "Northern Ireland" : v; }
+function normHrs(v) { v = String(v || "").toLowerCase().replace(/\s/g, ""); return v.startsWith("2") ? "2-5 hrs" : /6|10/.test(v) ? "6-10 hrs" : v; }
+function normApp(a) { a = String(a).trim(); return {"Pommel Horse": "Pommel", "Horizontal Bar": "High Bar", "Bars": "Uneven Bars", "Beam": "Balance Beam"}[a] || a; }
+function entry(r) {
+  let e = {id: String(r.memberId || "").trim(), name: String(r.name || "").trim(), club: String(r.club || "").replace(/\s*\((CL)?\d+\)\s*$/i, "").trim(),
+           age: String(r.ageCategory || "").trim(), level: String(r.level || "").trim().toUpperCase().replace(/^LEVEL\s*/, ""),
+           score: parseFloat(r.score), region: normRegion(r.region), hrs: normHrs(r.trainingHrs), gender: /boy|male|^m/i.test(r.gender) ? "Boys" : "Girls"};
+  if (reassign[e.id]) e.id = reassign[e.id];
+  const c = corrections[e.id];
+  if (c) { if (c.ageCategory) e.age = c.ageCategory; if (c.level) e.level = String(c.level).toUpperCase(); if (c.trainingHrs) e.hrs = normHrs(c.trainingHrs); if (c.region) e.region = normRegion(c.region); if (c.gender) e.gender = /boy|male/i.test(c.gender) ? "Boys" : "Girls"; }
+  return e;
 }
 
-/* ── Loaders (names / corrections / reassignments reused from repo root) ── */
-function loadNames(){
-  return fetch(API_BASE+NAMES_FILE+"?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.v3+json"}})
-    .then(function(r){if(!r.ok)throw new Error();return r.json();})
-    .then(function(d){
-      var buf=Uint8Array.from(atob(d.content.replace(/\n/g,"")),function(c){return c.charCodeAt(0);});
-      var wb=XLSX.read(buf,{type:"array"});
-      XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""}).forEach(function(r){
-        var id=String(r["Mid"]||r["BG Number"]||r["Member ID"]||"").trim();
-        var fn=String(r["FirstName"]||r["First Name"]||"").trim();
-        var ln=String(r["LastName"]||r["Last Name"]||"").trim();
-        if(id)namesLookup[id]=(fn+" "+ln).trim();
-      });
-    })
-    .catch(function(e){console.warn("Names:",e);});
-}
-function getName(id){ return embeddedNames[id]||namesLookup[id]||""; }
-var embeddedNames = {}; // names pulled straight from Elevien when it provides them directly
-function mergeEmbeddedNames(){
-  competitions.forEach(function(comp){
-    comp.sheets.forEach(function(sh){
-      sh.entries.forEach(function(e){
-        if(e.name&&!embeddedNames[e.memberId])embeddedNames[e.memberId]=e.name;
-      });
-    });
+async function loadNames() {
+  const d = await getJSON("gymnast-names.xlsx");
+  if (!d) return;
+  const wb = XLSX.read(Uint8Array.from(atob(d.content.replace(/\n/g, "")), c => c.charCodeAt(0)), {type: "array"});
+  XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval: ""}).forEach(r => {
+    const id = String(r.Mid || r["BG Number"] || r["Member ID"] || "").trim();
+    if (id) names[id] = `${r.FirstName || r["First Name"] || ""} ${r.LastName || r["Last Name"] || ""}`.trim();
   });
 }
 
-function loadCorrections(){
-  return fetch(API_BASE+CORRECTIONS_FILE+"?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.v3+json"}})
-    .then(function(r){if(!r.ok)return null;return r.json();})
-    .then(function(d){ if(!d)return; try{corrections=JSON.parse(atob(d.content.replace(/\n/g,"")));}catch(e){} })
-    .catch(function(){corrections={};});
-}
-function loadReassignments(){
-  return fetch(API_BASE+REASSIGN_FILE+"?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.v3+json"}})
-    .then(function(r){if(!r.ok)return null;return r.json();})
-    .then(function(d){ if(!d)return; try{reassignments=JSON.parse(atob(d.content.replace(/\n/g,"")));}catch(e){} })
-    .catch(function(){reassignments={};});
-}
-function applyCorrections(entry){
-  if(reassignments[entry.memberId]) entry.memberId = reassignments[entry.memberId];
-  var c=corrections[entry.memberId];
-  if(!c)return entry;
-  var out=Object.assign({},entry);
-  if(c.gender)out.gender=c.gender;
-  if(c.ageCategory)out.ageCategory=c.ageCategory;
-  if(c.level)out.level=c.level;
-  if(c.trainingHrs)out.trainingHrs=c.trainingHrs;
-  if(c.region)out.region=c.region;
-  return out;
+async function loadLive() {
+  const files = await getJSON(DATA_DIR);
+  if (!Array.isArray(files)) return [];
+  const w = files.find(f => f.name === "unavailable-live.json");
+  if (w) { const d = await getJSON(DATA_DIR + "/" + w.name); if (d) withdrawn = new Set(b64json(d)); }
+  const jf = files.filter(f => f.type === "file" && /\.json$/i.test(f.name) && f.name !== "unavailable-live.json");
+  return (await Promise.all(jf.map(f => fetch(RAW + DATA_DIR + "/" + f.name).then(r => r.json()).catch(() => null)))).filter(Boolean).map(raw => ({
+    name: raw.name || "", date: raw.date || "", sheets: (raw.sheets || []).map(sh => ({app: normApp(sh.apparatus), entries: (sh.entries || []).map(entry).filter(e => e.id)}))
+  }));
 }
 
-function loadUnavail(){
-  return fetch(API_BASE+UNAVAIL_FILE+"?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.v3+json"}})
-    .then(function(r){if(r.status===404)return null;return r.json();})
-    .then(function(d){
-      if(!d)return;
-      unavailSha=d.sha;
-      unavailIds=new Set(JSON.parse(atob(d.content.replace(/\n/g,""))));
-    })
-    .catch(function(e){console.warn("Unavail:",e);});
-}
-
-/* ── Competition data — synced from Elevien into elevien-data/*.json ── */
-function loadCompetitions(){
-  competitions=[];activeCompIdx=-1;
-  return fetch(API_BASE+DATA_DIR+"?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.v3+json"}})
-    .then(function(r){if(!r.ok)throw new Error("No "+DATA_DIR+" folder found yet");return r.json();})
-    .then(function(files){
-      var jf=files.filter(function(f){return f.type==="file"&&f.name.toLowerCase().endsWith(".json")&&f.name.toLowerCase()!=="unavailable-live.json";});
-      if(!jf.length)throw new Error("No synced competitions yet");
-      return Promise.all(jf.map(function(f){return loadCompFile(f.name);}));
-    })
-    .then(function(results){
-      results.forEach(function(c){if(c)competitions.push(c);});
-      competitions.sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
+async function loadExample() {   // the 2026 season's results files
+  const files = await getJSON("");
+  if (!Array.isArray(files)) return [];
+  const xl = files.filter(f => /_results\.xlsx$/i.test(f.name));
+  return (await Promise.all(xl.map(async f => {
+    const buf = await fetch(RAW + encodeURI(f.name)).then(r => r.arrayBuffer()).catch(() => null);
+    if (!buf) return null;
+    const wb = XLSX.read(new Uint8Array(buf), {type: "array"});
+    const m = f.name.match(/^(.+?)_(\d{4}-\d{2}-\d{2})_(Girls|Boys)/i);
+    const host = m ? m[1].replace(/_COMP_2/i, "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace("Saadi", "SAADI").replace("Nbc", "NBC") : f.name;
+    const sheets = wb.SheetNames.map(sn => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {defval: ""});
+      const pick = (r, ...ks) => { for (const k of Object.keys(r)) if (ks.includes(k.replace(/\s/g, "").toLowerCase())) return r[k]; return ""; };
+      return {app: normApp(sn), entries: rows.map(r => entry({memberId: pick(r, "memberid", "bgnumber"), club: pick(r, "club"), ageCategory: pick(r, "agecategory"),
+        level: pick(r, "level"), score: pick(r, "finalscore", "score"), region: pick(r, "region"), trainingHrs: pick(r, "traininghrs", "traininghours"),
+        gender: m ? m[3] : pick(r, "gender")})).filter(e => e.id && !isNaN(e.score))};
     });
+    return {name: host + (/COMP_2/i.test(f.name) ? " (2)" : ""), date: m ? m[2] : "", gender: m ? (m[3][0].toUpperCase() + m[3].slice(1).toLowerCase()) : "", sheets};
+  }))).filter(Boolean);
 }
 
-function loadCompFile(filename){
-  return fetch(RAW_BASE+DATA_DIR+"/"+filename)
-    .then(function(r){if(!r.ok)throw new Error();return r.json();})
-    .then(function(raw){
-      var comp={name:raw.name||filename,date:raw.date||"",displayDate:raw.displayDate||raw.date||"",sourceTournamentId:raw.sourceTournamentId||"",sheets:[],totalEntries:0};
-      (raw.sheets||[]).forEach(function(sh){
-        var entries=(sh.entries||[]).map(function(r){
-          var entry={
-            memberId:String(r.memberId||"").trim(),
-            name:String(r.name||"").trim(),
-            club:String(r.club||"").trim(),
-            ageCategory:String(r.ageCategory||"").trim(),
-            level:String(r.level||"").trim().toUpperCase(),
-            score:r.score,
-            country:String(r.country||"").trim(),
-            region:normaliseRegion(String(r.region||"").trim()),
-            trainingHrs:normaliseTrainingHrs(String(r.trainingHrs||"").trim()),
-            gender:String(r.gender||"").trim()
-          };
-          return applyCorrections(entry);
-        }).filter(function(e){return e.memberId||e.club;});
-        if(entries.length){comp.sheets.push({apparatus:sh.apparatus,entries:entries});comp.totalEntries+=entries.length;}
-      });
-      return comp.sheets.length?comp:null;
-    })
-    .catch(function(err){console.warn("Skipping",filename,err);return null;});
-}
-
-function normaliseRegion(val){
-  if(!val)return"";var v=val.toLowerCase();
-  if(v.indexOf("northern ireland")>=0||v.indexOf("n. ireland")>=0||v.indexOf("n.ireland")>=0)return"N. Ireland";
-  return val;
-}
-function normaliseTrainingHrs(val){
-  var v=val.toLowerCase().replace(/\s/g,"");if(!v)return"";
-  if(v.indexOf("6-10")>=0||v==="10"||v==="10hrs")return"6-10hrs";
-  if(v.indexOf("2-5")>=0)return"2-5hrs";
-  return val;
-}
-
-/* ── Boot ── */
-function loadAll(){
-  setStatus("loading","Loading...");
-  document.getElementById("comp-list").innerHTML="";
-  Promise.all([loadNames(),loadCorrections(),loadReassignments()])
-    .then(function(){ return Promise.all([loadCompetitions(),loadUnavail()]); })
-    .then(function(){
-      mergeEmbeddedNames();
-      setStatus("ok",competitions.length+" competition"+(competitions.length!==1?"s":"")+" synced");
-      updateLeagueStats();
-      setupQualifierDims();
-      renderSidebar();
-      if(activeTab==="competitions"){ if(competitions.length){selectComp(0);} else showWelcome("No synced competitions yet","Ask Claude to sync results from Elevien for a tournament — they'll land in the elevien-data folder automatically."); }
-      else if(activeTab==="league")renderLeague();
-      else if(activeTab==="qualifiers")renderQualifiers();
-    })
-    .catch(function(err){
-      console.error(err);
-      setStatus("error", competitions.length?"Partial data":"Failed to load");
-      if(!competitions.length)showWelcome("No synced competitions yet","Ask Claude to sync results from Elevien for a tournament — they'll land in the elevien-data folder automatically.");
-    });
-}
-
-function showWelcome(title,sub){
-  document.getElementById("main").innerHTML='<div class="empty-state"><div class="empty-icon">🏅</div><div class="empty-title">'+esc(title||"No competition selected")+'</div><div class="empty-sub">'+esc(sub||"Select a competition from the left.")+'</div></div>';
-}
-
-function switchTab(tab){
-  activeTab=tab;
-  ["competitions","league","qualifiers"].forEach(function(t){
-    document.getElementById("tab-"+t).className="tab-btn"+(t===tab?" active":"");
-    var sb=document.getElementById("sidebar-"+t);
-    if(sb)sb.style.display=t===tab?"":"none";
-  });
-  if(tab==="league")renderLeague();
-  else if(tab==="qualifiers")renderQualifiers();
-  else if(activeCompIdx>=0)renderMain();
-  else showWelcome("No synced competitions yet","Ask Claude to sync results from Elevien for a tournament — they'll land in the elevien-data folder automatically.");
-}
-
-function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function arr(s){return Array.from(s).sort();}
-function fSelect(key,label,options,currentVal,onchangeFn){
-  if(!options||options.length<=1)return"";
-  var allLabel=label==="Apparatus"?"All Apparatus":label==="Training Hrs"?"All Training Hrs":"All "+label+"s";
-  var s='<div class="filter-group"><label class="filter-label">'+label+'</label><select class="filter-select" onchange="'+onchangeFn+'(\''+key+'\',this.value)">';
-  s+='<option value="ALL">'+allLabel+'</option>';
-  options.forEach(function(o){if(o)s+='<option value="'+esc(o)+'"'+(currentVal===o?' selected':'')+'>'+esc(o)+'</option>';});
-  s+='</select></div>';return s;
-}
-function activeTagsHtml(f,removeFn){
-  var tags=[];
-  Object.keys(FILTER_LABELS).forEach(function(k){if(f[k]&&f[k]!=="ALL")tags.push({key:k,label:FILTER_LABELS[k]+": "+f[k]});});
-  if(f.memberSearch)tags.push({key:"memberSearch",label:"Member ID: "+f.memberSearch});
-  if(!tags.length)return"";
-  return'<div class="active-filters"><span class="active-filters-label">Filtered by</span>'+tags.map(function(t){return'<span class="filter-tag">'+esc(t.label)+'<button onclick="'+removeFn+'(\''+t.key+'\')">×</button></span>';}).join("")+'</div>';
-}
-
-/* ── Sidebar / competitions list ── */
-function renderSidebar(){
-  var el=document.getElementById("comp-list");
-  if(!competitions.length){el.innerHTML='<div class="no-comps">No synced competitions yet. Ask Claude to sync a tournament from Elevien.</div>';return;}
-  el.innerHTML=competitions.map(function(c,i){return'<div class="comp-item'+(i===activeCompIdx?" active":"")+'" onclick="selectComp('+i+')">'+'<div class="comp-name">'+esc(c.name)+'</div>'+(c.displayDate?'<div class="comp-date">'+esc(c.displayDate)+'</div>':'')+'<div class="comp-count">'+c.totalEntries+' entries · '+c.sheets.length+' apparatus</div></div>';}).join("");
-}
-function selectComp(idx){activeCompIdx=idx;compSortState={apparatus:{},dir:1};compFilters=freshFilters();renderSidebar();if(activeTab==="competitions")renderMain();}
-
-function collectCompOptions(comp){
-  var g=new Set(),ap=[],ac=new Set(),lv=new Set(),co=new Set(),re=new Set(),tr=new Set();
-  comp.sheets.forEach(function(sh){ap.push(sh.apparatus);sh.entries.forEach(function(e){if(e.gender)g.add(e.gender);if(e.ageCategory)ac.add(e.ageCategory);if(e.level)lv.add(e.level);if(e.country)co.add(e.country);if(e.region)re.add(e.region);if(e.trainingHrs)tr.add(e.trainingHrs);});});
-  return{genders:arr(g),apparatuses:ap,ageCategories:arr(ac),levels:arr(lv),countries:arr(co),regions:arr(re),trainingHrs:arr(tr)};
-}
-function collectAllOptions(){
-  var g=new Set(),ap=new Set(),ac=new Set(),lv=new Set(),co=new Set(),re=new Set(),tr=new Set();
-  competitions.forEach(function(comp){comp.sheets.forEach(function(sh){ap.add(sh.apparatus);sh.entries.forEach(function(e){if(e.gender)g.add(e.gender);if(e.ageCategory)ac.add(e.ageCategory);if(e.level)lv.add(e.level);if(e.country)co.add(e.country);if(e.region)re.add(e.region);if(e.trainingHrs)tr.add(e.trainingHrs);});});});
-  return{genders:arr(g),apparatuses:arr(ap),ageCategories:arr(ac),levels:arr(lv),countries:arr(co),regions:arr(re),trainingHrs:arr(tr)};
-}
-
-function renderMain(){
-  var main=document.getElementById("main");
-  if(activeCompIdx<0||!competitions[activeCompIdx]){showWelcome();return;}
-  var comp=competitions[activeCompIdx];
-  var opts=collectCompOptions(comp);
-  var html='<div class="main-header"><div class="main-title">'+esc(comp.name)+'</div>'+(comp.displayDate?'<div class="main-meta">'+esc(comp.displayDate)+' · '+comp.totalEntries+' entries</div>':'<div class="main-meta">'+comp.totalEntries+' entries</div>')+'</div>';
-  html+='<div class="filters-bar">'+fSelect("gender","Gender",opts.genders,compFilters.gender,"setCompFilter")+fSelect("apparatus","Apparatus",opts.apparatuses,compFilters.apparatus,"setCompFilter")+fSelect("ageCategory","Age Category",opts.ageCategories,compFilters.ageCategory,"setCompFilter")+fSelect("level","Level",opts.levels,compFilters.level,"setCompFilter")+fSelect("country","Country",opts.countries,compFilters.country,"setCompFilter")+fSelect("region","Region",opts.regions,compFilters.region,"setCompFilter")+fSelect("trainingHrs","Training Hrs",opts.trainingHrs,compFilters.trainingHrs,"setCompFilter");
-  html+='<div class="filter-group"><label class="filter-label">Member ID</label><input class="filter-search" placeholder="Search ID..." value="'+esc(compFilters.memberSearch)+'" oninput="compFilters.memberSearch=this.value;renderCompResults()"/></div>';
-  html+='<button class="clear-btn" onclick="clearCompFilters()">Clear All</button></div>';
-  html+='<div id="active-filters-bar"></div>';
-  html+='<div class="results-area" id="results-area"></div>';
-  main.innerHTML=html;
-  renderCompResults();
-}
-function renderCompResults(){
-  var comp=competitions[activeCompIdx];
-  var afEl=document.getElementById("active-filters-bar");
-  if(afEl){var afHtml=activeTagsHtml(compFilters,"removeCompFilter");afEl.outerHTML=afHtml||'<div id="active-filters-bar"></div>';}
-  var sheets=comp.sheets;
-  if(compFilters.apparatus&&compFilters.apparatus!=="ALL")sheets=sheets.filter(function(s){return s.apparatus===compFilters.apparatus;});
-  var totalVisible=0,html="";
-  sheets.forEach(function(sh){
-    var entries=sh.entries.filter(function(e){
-      if(compFilters.gender&&compFilters.gender!=="ALL"&&e.gender!==compFilters.gender)return false;
-      if(compFilters.ageCategory&&compFilters.ageCategory!=="ALL"&&e.ageCategory!==compFilters.ageCategory)return false;
-      if(compFilters.level&&compFilters.level!=="ALL"&&e.level!==compFilters.level)return false;
-      if(compFilters.country&&compFilters.country!=="ALL"&&e.country!==compFilters.country)return false;
-      if(compFilters.region&&compFilters.region!=="ALL"&&e.region!==compFilters.region)return false;
-      if(compFilters.trainingHrs&&compFilters.trainingHrs!=="ALL"&&e.trainingHrs!==compFilters.trainingHrs)return false;
-      if(compFilters.memberSearch&&e.memberId.toLowerCase().indexOf(compFilters.memberSearch.toLowerCase())<0)return false;
-      return true;
-    });
-    if(!entries.length)return;
-    var sk=compSortState.apparatus[sh.apparatus];
-    if(sk){entries=entries.slice().sort(function(a,b){if(sk==="score")return((parseFloat(b.score)||0)-(parseFloat(a.score)||0))*(compSortState.dir||1);return String(a[sk]||"").localeCompare(String(b[sk]||""))*(compSortState.dir||1);});}
-    else{entries=entries.slice().sort(function(a,b){return(parseFloat(b.score)||0)-(parseFloat(a.score)||0);});}
-    totalVisible+=entries.length;
-    html+='<div class="apparatus-section"><div class="apparatus-header"><span class="apparatus-name">'+esc(sh.apparatus)+'</span><span class="apparatus-count">'+entries.length+' results</span></div><table class="results-table"><thead><tr><th style="width:36px">#</th>'+cth(sh.apparatus,"memberId","Member ID")+cth(sh.apparatus,"name","Name")+cth(sh.apparatus,"club","Club")+cth(sh.apparatus,"ageCategory","Age Cat.")+cth(sh.apparatus,"level","Level")+cth(sh.apparatus,"region","Region")+cth(sh.apparatus,"trainingHrs","Training Hrs")+cth(sh.apparatus,"score","Score")+'</tr></thead><tbody>';
-    var cRanks=(!sk||sk==="score")?jointRanks(entries,function(x){var v=parseFloat(x.score);return isNaN(v)?null:Math.round(v*1000);}):null;
-    entries.forEach(function(e,i){
-      var rk=cRanks?cRanks[i]:{n:i+1,joint:false},rank=rk.n,rc=rank===1?"rank-1":rank===2?"rank-2":rank===3?"rank-3":"";
-      var sv=parseFloat(e.score),sd=!isNaN(sv)?sv.toFixed(3):(e.score||"—");
-      var name=getName(e.memberId);
-      html+='<tr><td class="rank-cell '+rc+'">'+rankLabel(rk)+'</td>';
-      html+='<td><button class="member-link" onclick="openProfile(\''+esc(e.memberId)+'\')">'+esc(e.memberId)+'</button></td>';
-      html+='<td style="font-weight:600;font-size:13px;">'+esc(name||"—")+'</td>';
-      html+='<td>'+esc(e.club||"—")+'</td><td><span class="badge">'+esc(e.ageCategory||"—")+'</span></td><td><span class="badge">'+esc(e.level||"—")+'</span></td><td>'+esc(e.region||"—")+'</td><td>'+esc(e.trainingHrs||"—")+'</td><td class="score-cell">'+sd+'</td></tr>';
-    });
-    html+='</tbody></table></div>';
-  });
-  var area=document.getElementById("results-area");
-  if(!area)return;
-  if(!totalVisible){area.innerHTML='<div class="no-results"><strong>No results match your filters.</strong></div>';return;}
-  area.innerHTML='<div class="results-summary">Showing <span>'+totalVisible+'</span> result'+(totalVisible!==1?'s':'')+'</div>'+html;
-}
-function cth(apparatus,col,label){var sorted=compSortState.apparatus[apparatus]===col;var num=col==="score";var icon=sorted?((compSortState.dir===1)===num?" ↓":" ↑"):" ↕";return'<th class="'+(sorted?"sorted":"")+'" onclick="doCompSort(\''+apparatus+'\',\''+col+'\')">'+label+'<span class="sort-icon">'+icon+'</span></th>';}
-function doCompSort(apparatus,col){if(compSortState.apparatus[apparatus]===col)compSortState.dir=compSortState.dir===1?-1:1;else{compSortState.apparatus[apparatus]=col;compSortState.dir=1;}renderCompResults();}
-function setCompFilter(key,val){compFilters[key]=val;renderMain();}
-function clearCompFilters(){compFilters=freshFilters();renderMain();}
-function removeCompFilter(key){if(key==="memberSearch")compFilters.memberSearch="";else compFilters[key]="ALL";renderMain();}
-
-/* ── National League Table ── */
-function updateLeagueStats(){
-  var data=buildLeagueData(freshFilters());
-  document.getElementById("league-gymnasts-num").textContent=data.rows.length;
-  document.getElementById("league-comps-num").textContent=competitions.length;
-}
-function buildLeagueData(f){
-  var gymnasts={},apparatusSet=new Set();
-  competitions.forEach(function(comp){
-    comp.sheets.forEach(function(sh){
-      sh.entries.forEach(function(e){
-        if(!e.memberId)return;
-        if(f.gender&&f.gender!=="ALL"&&e.gender!==f.gender)return;
-        if(f.ageCategory&&f.ageCategory!=="ALL"&&e.ageCategory!==f.ageCategory)return;
-        if(f.level&&f.level!=="ALL"&&e.level!==f.level)return;
-        if(f.country&&f.country!=="ALL"&&e.country!==f.country)return;
-        if(f.region&&f.region!=="ALL"&&e.region!==f.region)return;
-        if(f.trainingHrs&&f.trainingHrs!=="ALL"&&e.trainingHrs!==f.trainingHrs)return;
-        if(f.memberSearch&&e.memberId.toLowerCase().indexOf(f.memberSearch.toLowerCase())<0)return;
-        var score=parseFloat(e.score);if(isNaN(score))return;
-        if(!gymnasts[e.memberId])gymnasts[e.memberId]={memberId:e.memberId,club:e.club,ageCategory:e.ageCategory,level:e.level,country:e.country,region:e.region,trainingHrs:e.trainingHrs,gender:e.gender,scores:{},total:0};
-        var g=gymnasts[e.memberId];
-        if(e.club)g.club=e.club;if(e.ageCategory)g.ageCategory=e.ageCategory;if(e.level)g.level=e.level;if(e.country)g.country=e.country;if(e.region)g.region=e.region;if(e.trainingHrs)g.trainingHrs=e.trainingHrs;if(e.gender)g.gender=e.gender;
-        if(!g.scores[sh.apparatus]||score>g.scores[sh.apparatus])g.scores[sh.apparatus]=score;
-        apparatusSet.add(sh.apparatus);
-      });
+/* Each gymnast's best all-around: the total of one competition in which they did every piece. */
+function buildGymnasts() {
+  const byId = {}, clubReg = {};
+  comps.forEach((c, ci) => {
+    const g = c.gender || (c.sheets.some(s => BOYS_APP.slice(1).includes(s.app) && !GIRLS_APP.includes(s.app)) ? "Boys" : "Girls");
+    c.gender = g;
+    c.full = c.sheets.length >= (g === "Boys" ? 6 : 4);
+    const per = {};
+    c.sheets.forEach(sh => sh.entries.forEach(e => {
+      const p = per[e.id] = per[e.id] || {e, apps: {}, n: 0};
+      p.apps[sh.app] = e.score; p.n++; p.e = Object.assign({}, p.e, Object.fromEntries(Object.entries(e).filter(([k, v]) => v !== "" && !(typeof v === "number" && isNaN(v)))));
+      if (e.region) clubReg[e.club] = clubReg[e.club] || {}, clubReg[e.club][e.region] = (clubReg[e.club][e.region] || 0) + 1;
+    }));
+    c.results = Object.values(per).map(p => ({...p.e, apps: p.apps, aa: p.n >= c.sheets.length && c.full ? Math.round(Object.values(p.apps).reduce((a, b) => a + b, 0) * 1000) / 1000 : null}));
+    c.results.forEach(r => {
+      const b = byId[r.id] = byId[r.id] || {...r, gender: g, scores: [], best: null};
+      if (r.aa != null) { b.scores.push(r.aa); if (!b.best || r.aa > b.best.aa) { b.best = {aa: r.aa, apps: r.apps, comp: c.name, date: c.date}; Object.assign(b, {club: r.club || b.club, region: r.region || b.region, age: r.age || b.age, level: r.level || b.level, hrs: r.hrs || b.hrs}); } }
     });
   });
-  var allApparatus=Array.from(apparatusSet).sort();
-  if(f.apparatus&&f.apparatus!=="ALL"){allApparatus=[f.apparatus];Object.keys(gymnasts).forEach(function(id){if(!gymnasts[id].scores[f.apparatus])delete gymnasts[id];});}
-  var rows=Object.values(gymnasts);
-  rows.forEach(function(g){g.total=0;allApparatus.forEach(function(a){g.total+=g.scores[a]||0;});g.total=Math.round(g.total*1000)/1000;});
-  return{rows:rows,apparatus:allApparatus};
+  const topReg = club => { const m = clubReg[club]; return m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : ""; };
+  gymnasts = Object.values(byId).filter(g => g.best).map(g => ({...g, region: g.region || topReg(g.club) || "Region not recorded", name: names[g.id] || g.name || "",
+    aa: g.best.aa, next: g.scores.sort((a, b) => b - a)[1] || 0, ncomps: g.scores.length, withdrawn: withdrawn.has(g.id)}));
+  comps.forEach(c => c.results.forEach(r => { if (!r.region) r.region = topReg(r.club) || "Region not recorded"; r.name = names[r.id] || r.name || ""; }));
 }
-/* Joint places: gymnasts on the same score share a place ("=1"), and the next one down skips (1, =2, =2, 4). */
-function jointRanks(list, val){
-  var out=[], prevVal=null, prevRank=0;
-  list.forEach(function(item,i){
-    var v=val(item); var r=(i>0&&v===prevVal)?prevRank:i+1;
-    out.push({n:r, joint:false}); prevVal=v; prevRank=r;
-  });
-  out.forEach(function(o,i){ if((out[i-1]&&out[i-1].n===o.n)||(out[i+1]&&out[i+1].n===o.n)) o.joint=true; });
-  return out;
-}
-function rankLabel(o){ return (o.joint?"=":"")+o.n; }
-function renderLeague(){
-  var main=document.getElementById("main");
-  if(!competitions.length){showWelcome("No synced competitions yet","Ask Claude to sync results from Elevien for a tournament.");return;}
-  var opts=collectAllOptions();
-  var data=buildLeagueData(leagueFilters);
-  var rows=data.rows,apparatus=data.apparatus; window._leagueApp=apparatus;
-  rows.sort(function(a,b){var col=leagueSortCol,dir=leagueSortDir;if(col==="total")return (b.total-a.total)*dir;if(apparatus.indexOf(col)>=0)return((b.scores[col]||0)-(a.scores[col]||0))*dir;return String(a[col]||"").localeCompare(String(b[col]||""))*dir;});
-  var html='<div class="main-header"><div class="main-title">National League Table</div><div class="main-meta">'+rows.length+' gymnasts · '+competitions.length+' competitions</div></div>';
-  html+='<div class="filters-bar">'+fSelect("gender","Gender",opts.genders,leagueFilters.gender,"setLeagueFilter")+fSelect("apparatus","Apparatus",opts.apparatuses,leagueFilters.apparatus,"setLeagueFilter")+fSelect("ageCategory","Age Category",opts.ageCategories,leagueFilters.ageCategory,"setLeagueFilter")+fSelect("level","Level",opts.levels,leagueFilters.level,"setLeagueFilter")+fSelect("country","Country",opts.countries,leagueFilters.country,"setLeagueFilter")+fSelect("region","Region",opts.regions,leagueFilters.region,"setLeagueFilter")+fSelect("trainingHrs","Training Hrs",opts.trainingHrs,leagueFilters.trainingHrs,"setLeagueFilter");
-  html+='<div class="filter-group"><label class="filter-label">Member ID</label><input class="filter-search" placeholder="Search ID..." value="'+esc(leagueFilters.memberSearch)+'" oninput="leagueFilters.memberSearch=this.value;renderLeague()"/></div>';
-  html+='<button class="clear-btn" onclick="clearLeagueFilters()">Clear All</button></div>';
-  html+=activeTagsHtml(leagueFilters,"removeLeagueFilter");
-  html+='<div class="results-area"><div style="text-align:right;margin-bottom:10px;"><button class="export-btn" onclick="exportLeagueExcel()">⬇ Excel</button></div>';
-  if(!rows.length){html+='<div class="no-results"><strong>No gymnasts match your filters.</strong></div>';}
-  else{
-    html+='<div class="results-summary">Showing <span>'+rows.length+'</span> gymnast'+(rows.length!==1?'s':'')+'</div>';
-    html+='<table class="results-table"><thead><tr><th style="width:36px">#</th>'+lth("memberId","Member ID")+lth("name","Name")+lth("club","Club")+lth("gender","Gender")+lth("ageCategory","Age Cat.")+lth("level","Level")+lth("region","Region")+lth("trainingHrs","Training Hrs");
-    apparatus.forEach(function(a){html+=lth(a,a);});
-    html+=lth("total","Total")+'</tr></thead><tbody>';
-    var lRanks=(leagueSortCol==="total"||apparatus.indexOf(leagueSortCol)>=0)?jointRanks(rows,function(x){return Math.round((leagueSortCol==="total"?x.total:(x.scores[leagueSortCol]||0))*1000);}):rows.map(function(_,i){return{n:i+1,joint:false};});
-    window._leagueRankLabels=lRanks.map(rankLabel);
-    rows.forEach(function(g,i){
-      var rk=lRanks[i],rank=rk.n,rc=rank===1?"rank-1":rank===2?"rank-2":rank===3?"rank-3":"";
-      var name=getName(g.memberId);
-      html+='<tr><td class="rank-cell '+rc+'">'+rankLabel(rk)+'</td>';
-      html+='<td><button class="member-link" onclick="openProfile(\''+esc(g.memberId)+'\')">'+esc(g.memberId)+'</button></td>';
-      html+='<td style="font-weight:600;font-size:13px;">'+esc(name||"—")+'</td>';
-      html+='<td>'+esc(g.club||"—")+'</td><td><span class="badge">'+esc(g.gender||"—")+'</span></td><td><span class="badge">'+esc(g.ageCategory||"—")+'</span></td><td><span class="badge">'+esc(g.level||"—")+'</span></td><td>'+esc(g.region||"—")+'</td><td>'+esc(g.trainingHrs||"—")+'</td>';
-      apparatus.forEach(function(a){var s=g.scores[a];html+=s!==undefined?'<td class="apparatus-score">'+parseFloat(s).toFixed(3)+'</td>':'<td class="apparatus-score empty">—</td>';});
-      html+='<td class="total-cell">'+g.total.toFixed(3)+'</td></tr>';
-    });
-    html+='</tbody></table>';
+
+/* The qualification rule for one subdivision. */
+function qualify(list, n) {
+  const rows = list.slice().sort((a, b) => b.aa - a.aa || b.next - a.next);
+  const live = rows.filter(r => !r.withdrawn);
+  rows.forEach(r => r.st = r.withdrawn ? "wd" : "out");
+  if (live.length <= n) { live.forEach(r => r.st = "in"); return rows; }
+  const per = {}, inSet = new Set();
+  for (const r of live) {                // on score, max CAP from one region
+    if (inSet.size === n) break;
+    if ((per[r.region] || 0) >= CAP) { r.st = "cap"; continue; }
+    inSet.add(r); per[r.region] = (per[r.region] || 0) + 1; r.st = "in";
   }
-  html+='</div>';
-  main.innerHTML=html;
-  window._leagueRowsForExport=rows;window._leagueAppForExport=apparatus;
-}
-function lth(col,label){var sorted=leagueSortCol===col;var num=col==="total"||/^(Floor|Vault|Uneven Bars|Balance Beam|Pommel|Rings|Parallel|High Bar|Bars|Beam)/i.test(col)||(window._leagueApp&&window._leagueApp.indexOf(col)>=0);var icon=sorted?((leagueSortDir===1)===num?" ↓":" ↑"):" ↕";return'<th class="'+(sorted?"sorted":"")+'" onclick="doLeagueSort(\''+col+'\')">'+esc(label)+'<span class="sort-icon">'+icon+'</span></th>';}
-function doLeagueSort(col){if(leagueSortCol===col)leagueSortDir=leagueSortDir===1?-1:1;else{leagueSortCol=col;leagueSortDir=1;}renderLeague();}
-function setLeagueFilter(key,val){leagueFilters[key]=val;renderLeague();}
-function clearLeagueFilters(){leagueFilters=freshFilters();renderLeague();}
-function removeLeagueFilter(key){if(key==="memberSearch")leagueFilters.memberSearch="";else leagueFilters[key]="ALL";renderLeague();}
-function exportLeagueExcel(){
-  var rows=window._leagueRowsForExport||[],apparatus=window._leagueAppForExport||[];
-  var headers=["#","Member ID","Name","Club","Gender","Age Cat.","Level","Region","Training Hrs"].concat(apparatus).concat(["Total"]);
-  var data=[headers];
-  rows.forEach(function(g,i){
-    var row=[(window._leagueRankLabels&&window._leagueRankLabels[i])||i+1,g.memberId,getName(g.memberId)||"—",g.club||"—",g.gender||"—",g.ageCategory||"—",g.level||"—",g.region||"—",g.trainingHrs||"—"];
-    apparatus.forEach(function(a){row.push(g.scores[a]!==undefined?g.scores[a]:"");});
-    row.push(g.total);
-    data.push(row);
-  });
-  var ws=XLSX.utils.aoa_to_sheet(data);
-  var wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,"League Table");
-  var buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  a.download="NGL_Live_League_Table_2027.xlsx";
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){document.body.removeChild(a);},100);
-}
-
-/* ── Qualifiers ── */
-function setupQualifierDims(){
-  var lv=new Set(),re=new Set();
-  competitions.forEach(function(c){c.sheets.forEach(function(sh){sh.entries.forEach(function(e){if(e.level)lv.add(e.level);if(e.region)re.add(e.region);});});});
-  qualLevels=arr(lv);qualRegions=arr(re);
-  if(!qualLevels.length)qualLevels=["A","B","C"];
-  if(!qualRegions.length)qualRegions=["N. Ireland","West Midlands","East","South West","East Midlands"];
-  if(qualLevels.indexOf(activeQualLevel)<0)activeQualLevel=qualLevels[0];
-  if(qualRegions.indexOf(activeQualRegion)<0)activeQualRegion=qualRegions[0];
-}
-function buildQualScores(level,region){
-  var g={};
-  competitions.forEach(function(comp){
-    comp.sheets.forEach(function(sh){
-      sh.entries.forEach(function(e){
-        if(e.level!==level||e.region!==region)return;
-        var score=parseFloat(e.score);if(isNaN(score))return;
-        if(!g[e.memberId])g[e.memberId]={memberId:e.memberId,club:e.club,ageCategory:e.ageCategory,trainingHrs:e.trainingHrs,scores:{},total:0};
-        var gy=g[e.memberId];
-        if(e.club)gy.club=e.club;
-        if(!gy.scores[sh.apparatus]||score>gy.scores[sh.apparatus])gy.scores[sh.apparatus]=score;
-      });
-    });
-  });
-  Object.values(g).forEach(function(gy){gy.total=0;Object.values(gy.scores).forEach(function(s){gy.total+=s;});gy.total=Math.round(gy.total*1000)/1000;});
-  var eligible={},total=Object.keys(g).length;
-  Object.keys(g).forEach(function(id){
-    var cnt=GIRLS_APPARATUS.filter(function(a){return g[id].scores[a]!==undefined;}).length;
-    if(qualMinApparatus===0||cnt>=3)eligible[id]=g[id];
-  });
-  return{eligible:eligible,total:total,eligibleCount:Object.keys(eligible).length};
-}
-function computeQuals(level,region){
-  var res=buildQualScores(level,region);
-  var g=res.eligible;
-  var qualIds=new Set();
-  var byApp={};
-  var allQ=[];
-  GIRLS_APPARATUS.forEach(function(app){
-    var spots=qualsPerApp[app]||QUALS_PER;
-    var ranked=Object.values(g)
-      .filter(function(gy){return gy.scores[app]!==undefined;})
-      .sort(function(a,b){var d=b.scores[app]-a.scores[app];return d!==0?d:b.total-a.total;});
-    var list=[],i=0;
-    while(i<ranked.length){
-      var gy=ranked[i],sc=gy.scores[app];
-      var tb=(ranked[i-1]&&ranked[i-1].scores[app]===sc)||(ranked[i+1]&&ranked[i+1].scores[app]===sc);
-      if(unavailIds.has(gy.memberId)){list.push({gy:gy,sc:sc,unavail:true,tb:tb});i++;continue;}
-      if(qualIds.has(gy.memberId)){if(list.length<spots+4)list.push({gy:gy,sc:sc,skipped:true,tb:tb});i++;continue;}
-      if(spots>0){
-        var promoted=list.some(function(q){return q.skipped||q.promoted||q.unavail;});
-        list.push({gy:gy,sc:sc,tb:tb,promoted:promoted});
-        qualIds.add(gy.memberId);
-        allQ.push({gy:gy,app:app,sc:sc,promoted:promoted});
-        spots--;
-      } else {
-        if(list.filter(function(q){return q.nextUp;}).length<2)list.push({gy:gy,sc:sc,nextUp:true,tb:tb});
-        else break;
-      }
-      i++;
-    }
-    byApp[app]=list;
-  });
-  return{byApp:byApp,allQ:allQ,total:res.total,eligibleCount:res.eligibleCount};
-}
-function renderQualifiers(){
-  var main=document.getElementById("main");
-  if(!competitions.length){showWelcome("No synced competitions yet","Ask Claude to sync results from Elevien for a tournament.");return;}
-  setupQualifierDims();
-  var res=computeQuals(activeQualLevel,activeQualRegion);
-  currentQ=res.allQ;
-  var totalPlaces=GIRLS_APPARATUS.reduce(function(t,a){return t+(qualsPerApp[a]||QUALS_PER);},0);
-
-  var html='<div class="main-header"><div class="main-title">National Finals Qualifiers</div><div class="main-meta">Girls · Top places per apparatus · Per Level · Per Region · Min. 3 apparatus</div></div>';
-  html+='<div class="qual-tab-section"><div class="qual-tab-row qual-level-row">'+qualLevels.map(function(l){return'<button class="tab-btn'+(l===activeQualLevel?" active":"")+'" style="color:'+(l===activeQualLevel?"var(--navy)":"var(--text-light)")+'" onclick="switchQualLevel(\''+esc(l)+'\')">Level '+esc(l)+'</button>';}).join("")+'</div>';
-  html+='<div class="qual-tab-row">'+qualRegions.map(function(r){return'<button class="tab-btn'+(r===activeQualRegion?" active":"")+'" style="color:'+(r===activeQualRegion?"var(--navy)":"var(--text-light)")+'" onclick="switchQualRegion(\''+esc(r)+'\')">'+esc(r)+'</button>';}).join("")+'</div></div>';
-
-  html+='<div class="summary-bar">';
-  GIRLS_APPARATUS.forEach(function(a){
-    var cnt=(res.byApp[a]||[]).filter(function(q){return !q.skipped&&!q.nextUp&&!q.unavail;}).length;
-    var places=qualsPerApp[a]||QUALS_PER;
-    html+='<div class="summary-card'+(cnt>=places?" full":"")+'"><div class="summary-card-num">'+cnt+'/'+places+'</div><div class="summary-card-lbl">'+a+'</div></div>';
-  });
-  html+='</div>';
-
-  if(res.eligibleCount===0){
-    html+='<div class="empty-msg">No eligible gymnasts for Level '+esc(activeQualLevel)+' in '+esc(activeQualRegion)+' yet.</div>';
-    main.innerHTML=html;return;
+  for (const r of live) {                // more than CAP only if places would otherwise be empty
+    if (inSet.size === n) break;
+    if (!inSet.has(r)) { inSet.add(r); r.st = "lift"; }
   }
+  const last = Math.max(...[...inSet].map(r => rows.indexOf(r)));
+  rows.forEach((r, i) => { if (r.st === "cap" && i > last) r.st = "out"; });
+  let res = 0;
+  for (const r of rows) if (r.st === "out" && res < RESERVES) { r.st = "next"; res++; }
+  return rows;
+}
 
-  html+='<div class="apparatus-grid">';
-  GIRLS_APPARATUS.forEach(function(app){
-    var list=res.byApp[app]||[];
-    html+='<div class="apparatus-card"><div class="apparatus-card-header"><div class="apparatus-card-title">'+app+'</div><div class="apparatus-card-sub">Top '+(qualsPerApp[app]||QUALS_PER)+' · Level '+esc(activeQualLevel)+' · '+esc(activeQualRegion)+'</div></div>';
-    html+='<table class="qualifier-table"><thead><tr><th>#</th><th>ID</th><th>Name</th><th>Club</th><th>Score</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>';
-    var pos=0;
-    list.forEach(function(q){
-      if(!q.skipped&&!q.nextUp&&!q.unavail)pos++;
-      var rc=pos===1?"pos-1":pos===2?"pos-2":pos===3?"pos-3":"";
-      var rowCls=q.unavail?"unavail-row":q.nextUp?"next-up-row":q.promoted?"promoted-row":"";
-      var strike=q.unavail?"text-decoration:line-through;":"";
-      var name=getName(q.gy.memberId);
-      html+='<tr class="'+rowCls+'">';
-      html+='<td class="pos-cell '+rc+'">'+(q.nextUp||q.skipped||q.unavail?"—":pos)+'</td>';
-      html+='<td class="member-cell" style="'+strike+'">'+esc(q.gy.memberId)+'</td>';
-      html+='<td style="font-size:12px;font-weight:600;'+strike+'">'+esc(name||"—")+'</td>';
-      html+='<td style="font-size:11px;'+strike+'">'+esc(q.gy.club||"—")+'</td>';
-      html+='<td class="score-cell" style="'+strike+'">'+q.sc.toFixed(3)+(q.tb&&!q.nextUp&&!q.unavail?'<span class="tiebreak-note">TB</span>':'')+'</td>';
-      html+='<td style="font-size:11px;color:var(--text-light);'+strike+'">'+q.gy.total.toFixed(3)+'</td>';
-      if(q.unavail){
-        html+='<td><span style="font-size:10px;color:var(--accent);font-weight:700;">✗ Unavailable</span></td>';
-        html+='<td><button class="restore-btn" onclick="restoreGymnast(\''+esc(q.gy.memberId)+'\')">Restore</button></td>';
-      } else if(q.nextUp){
-        html+='<td style="font-size:10px;color:var(--gold);font-weight:600;">Next up</td><td></td>';
-      } else if(q.skipped){
-        html+='<td style="font-size:10px;color:var(--text-light);">Already qualified</td><td></td>';
-      } else if(q.promoted){
-        html+='<td><span class="promoted-badge">★ Promoted</span></td>';
-        html+='<td><button class="unavail-btn" onclick="markUnavail(\''+esc(q.gy.memberId)+'\',\''+esc(q.gy.club)+'\')">Mark Unavailable</button></td>';
-      } else {
-        html+='<td><span class="qualified-badge">✓ Qualified</span></td>';
-        html+='<td><button class="unavail-btn" onclick="markUnavail(\''+esc(q.gy.memberId)+'\',\''+esc(q.gy.club)+'\')">Mark Unavailable</button></td>';
-      }
-      html+='</tr>';
+function subdivisions(g, withRule) {
+  const m = {};
+  gymnasts.filter(d => d.gender === g).forEach(d => { const k = [d.level, d.age, d.hrs].join("|"); (m[k] = m[k] || []).push(d); });
+  return Object.entries(m).map(([k, v]) => { const [level, age, hrs] = k.split("|");
+    return {key: k, level, age, hrs, rows: withRule ? qualify(v, PLACES[g]) : v.slice().sort((a, b) => b.aa - a.aa || b.next - a.next)}; })
+    .sort((a, b) => a.level.localeCompare(b.level, undefined, {numeric: true}) || AGES.indexOf(a.age) - AGES.indexOf(b.age) || a.hrs.localeCompare(b.hrs));
+}
+
+const TAG = {in: '<span class="tag t-in">In</span>', lift: '<span class="tag t-lift">In · limit lifted</span>', cap: '<span class="tag t-cap">Region limit</span>',
+             next: '<span class="tag t-next">Next in line</span>', wd: '<span class="tag t-wd">Withdrawn</span>', out: ""};
+const matcher = () => { const q = st.q.trim().toLowerCase();
+  return r => (!st.club || r.club === st.club) && (!st.reg || r.region === st.reg) && (!q || (r.name || "").toLowerCase().includes(q) || r.club.toLowerCase().includes(q)); };
+const filtering = () => !!(st.club || st.reg || st.q.trim());
+const inFilter = s => !((st.lv && s.level !== st.lv) || (st.age && s.age !== st.age) || (st.hrs && s.hrs !== st.hrs));
+const who = r => `<div class="nm" data-id="${esc(r.id)}">${esc(r.name || "Gymnast " + r.id)}</div><div class="cl">${esc(r.club)} · <span style="color:${regColour(r.region)};font-weight:700">${esc(r.region)}</span></div>`;
+
+function cards(subs, rowHtml, head, lineAt) {
+  const match = matcher(), f = filtering();
+  let html = "", lastLv = "", shown = 0;
+  for (const s of subs) {
+    if (!inFilter(s) || (f && !s.rows.some(match))) continue;
+    shown++;
+    if (s.level !== lastLv) { if (lastLv) html += "</div>"; html += `<div class="lvl">${st.g} · Level ${esc(s.level)}</div><div class="grid">`; lastLv = s.level; }
+    const li = lineAt ? lineAt(s) : -1, open = st.open[st.tab + s.key];
+    const limit = open ? s.rows.length : Math.max(SHOW, li + 1 + RESERVES);
+    let trs = "";
+    s.rows.forEach((r, i) => {
+      if (i >= limit && !(f && match(r))) return;
+      const cls = [rowHtml.cls ? rowHtml.cls(r, i) : "", i === li + 1 && li >= 0 ? "line" : "", f ? (match(r) ? "hl" : "dim") : ""].join(" ");
+      trs += `<tr class="${cls}">${rowHtml(r, i)}</tr>`;
     });
-    if(!list.length)html+='<tr><td colspan="8" style="padding:16px;text-align:center;color:var(--text-light);font-size:12px;">No scores</td></tr>';
-    html+='</tbody></table></div>';
-  });
-  html+='</div>';
-
-  html+='<div class="export-bar"><button class="export-btn" onclick="exportQualExcel()">⬇ Excel — Level '+esc(activeQualLevel)+' / '+esc(activeQualRegion)+'</button></div>';
-
-  html+='<div class="full-list-title">Full Qualifiers List<span class="full-list-count">'+currentQ.length+' of '+totalPlaces+' places filled</span></div>';
-  html+='<table class="full-table"><thead><tr><th>#</th><th>Member ID</th><th>Name</th><th>Club</th><th>Qualifies On</th><th>Score</th><th>Total</th><th>Age Cat.</th><th>Training Hrs</th><th></th></tr></thead><tbody>';
-  currentQ.forEach(function(q,i){
-    var name=getName(q.gy.memberId);
-    html+='<tr'+(q.promoted?' style="background:rgba(184,151,42,0.04)"':'')+'>';
-    html+='<td style="font-weight:700;color:var(--text-light);font-size:12px;">'+(i+1)+'</td>';
-    html+='<td class="member-cell">'+esc(q.gy.memberId)+'</td>';
-    html+='<td style="font-weight:600;">'+esc(name||"—")+'</td>';
-    html+='<td>'+esc(q.gy.club||"—")+'</td>';
-    html+='<td><span class="apparatus-tag">'+esc(q.app)+'</span>'+(q.promoted?' <span style="font-size:10px;color:var(--gold);font-weight:600;">★ Promoted</span>':'')+'</td>';
-    html+='<td style="font-weight:700;color:var(--navy);">'+q.sc.toFixed(3)+'</td>';
-    html+='<td style="font-weight:800;color:var(--accent);">'+q.gy.total.toFixed(3)+'</td>';
-    html+='<td>'+esc(q.gy.ageCategory||"—")+'</td>';
-    html+='<td>'+esc(q.gy.trainingHrs||"—")+'</td>';
-    html+='<td><button class="unavail-btn" onclick="markUnavail(\''+esc(q.gy.memberId)+'\',\''+esc(q.gy.club)+'\')">Mark Unavailable</button></td>';
-    html+='</tr>';
-  });
-  if(!currentQ.length)html+='<tr><td colspan="10" style="padding:20px;text-align:center;color:var(--text-light);">No qualifiers yet</td></tr>';
-  html+='</tbody></table>';
-
-  if(unavailIds.size>0){
-    html+='<div class="unavail-section" id="unavail-section"><div class="unavail-section-title">Unavailable Gymnasts ('+unavailIds.size+' marked)</div>';
-    html+='<table class="unavail-table"><thead><tr><th>Member ID</th><th>Name</th><th></th></tr></thead><tbody>';
-    Array.from(unavailIds).forEach(function(id){
-      html+='<tr><td class="member-cell">'+esc(id)+'</td><td style="font-weight:600;">'+esc(getName(id)||"—")+'</td><td><button class="restore-btn" onclick="restoreGymnast(\''+esc(id)+'\')">Restore</button></td></tr>';
-    });
-    html+='</tbody></table></div>';
+    const more = s.rows.length > limit ? `<button class="more" data-k="${st.tab + s.key}">Show all ${s.rows.length} gymnasts</button>` : open ? `<button class="more" data-k="${st.tab + s.key}">Show fewer</button>` : "";
+    html += `<div class="card"><div class="ch"><b>${esc(s.age)} · ${esc(s.hrs.replace(" hrs", " hours"))}</b><span>${head(s)}</span></div>${s.chips || ""}<table>${trs}</table>${more}</div>`;
   }
-
-  main.innerHTML=html;
-}
-function switchQualLevel(l){activeQualLevel=l;renderQualifiers();}
-function switchQualRegion(r){activeQualRegion=r;renderQualifiers();}
-
-function exportQualExcel(){
-  var headers=["#","Member ID","Name","Club","Qualifies On","Score","Total","Age Cat.","Training Hrs"];
-  var rows=[headers];
-  currentQ.forEach(function(q,i){
-    rows.push([i+1,q.gy.memberId,getName(q.gy.memberId)||"—",q.gy.club||"—",q.app+(q.promoted?" (Promoted)":""),q.sc,q.gy.total,q.gy.ageCategory||"—",q.gy.trainingHrs||"—"]);
-  });
-  var ws=XLSX.utils.aoa_to_sheet(rows);
-  var wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,"Qualifiers");
-  var buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  a.download="Qualifiers_Live_Level"+activeQualLevel+"_"+activeQualRegion.replace(/\s/g,"_")+".xlsx";
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){document.body.removeChild(a);},100);
+  if (lastLv) html += "</div>";
+  return shown ? html : '<div class="empty">No gymnasts match. Try another filter.</div>';
 }
 
-/* ── Unavailable list (write to elevien-data/unavailable-live.json via GitHub token) ── */
-function markUnavail(id,club){
-  showConfirm("Mark as Unavailable?","Member ID "+id+(club?" ("+club+")":"")+" will be removed from all qualifier spots. This saves to GitHub and applies across all devices.","Mark Unavailable",function(){
-    unavailIds.add(id);requireTokenThenSave();
-  });
-}
-function restoreGymnast(id){
-  showConfirm("Restore Gymnast?","Member ID "+id+" will be reinstated as available.","Restore",function(){
-    unavailIds.delete(id);requireTokenThenSave();
-  });
-}
-function showConfirm(title,sub,label,fn){
-  document.getElementById("confirm-title").textContent=title;
-  document.getElementById("confirm-sub").textContent=sub;
-  document.getElementById("confirm-yes-btn").textContent=label;
-  pendingFn=fn;
-  document.getElementById("confirm-overlay").style.display="flex";
-}
-function closeConfirm(){document.getElementById("confirm-overlay").style.display="none";pendingFn=null;}
-document.getElementById("confirm-yes-btn").addEventListener("click",function(){if(pendingFn){pendingFn();pendingFn=null;}closeConfirm();});
-
-function requireTokenThenSave(){
-  if(ghToken){saveUnavail();return;}
-  pendingTokenFn=saveUnavail;
-  document.getElementById("token-overlay").style.display="flex";
-  setTimeout(function(){document.getElementById("gh-token-input").focus();},100);
-}
-function submitToken(){
-  var t=document.getElementById("gh-token-input").value.trim();
-  if(!t)return;
-  ghToken=t;
-  document.getElementById("token-overlay").style.display="none";
-  document.getElementById("gh-token-input").value="";
-  if(pendingTokenFn){pendingTokenFn();pendingTokenFn=null;}
-}
-function closeTokenPrompt(){
-  document.getElementById("token-overlay").style.display="none";
-  document.getElementById("gh-token-input").value="";
-  pendingTokenFn=null;
-}
-function saveUnavail(){
-  var body={message:"Update live unavailable list",content:btoa(JSON.stringify(Array.from(unavailIds))),branch:BRANCH};
-  if(unavailSha)body.sha=unavailSha;
-  setStatus("loading","Saving...");
-  fetch(API_BASE+UNAVAIL_FILE,{
-    method:"PUT",
-    headers:{"Authorization":"token "+ghToken,"Accept":"application/vnd.github.v3+json","Content-Type":"application/json"},
-    body:JSON.stringify(body)
-  })
-  .then(function(r){if(!r.ok)return r.json().then(function(e){throw new Error(e.message||r.status);});return r.json();})
-  .then(function(d){unavailSha=d.content.sha;setStatus("ok","Saved");renderQualifiers();setTimeout(function(){setStatus("ok",competitions.length+" competitions synced");},2000);})
-  .catch(function(e){ghToken="";setStatus("error","Save failed: "+e.message);alert("Could not save: "+e.message+"\n\nCheck your token has write access to the repo.");renderQualifiers();});
+function renderRoad() {
+  const subs = subdivisions(st.g, true), n = PLACES[st.g];
+  subs.forEach(s => { const regs = {}; s.rows.filter(r => r.st === "in" || r.st === "lift").forEach(r => regs[r.region] = (regs[r.region] || 0) + 1);
+    s.chips = `<div class="regs">${Object.entries(regs).map(([k, v]) => `<span class="chip" style="background:${regColour(k)}">${esc(k)} ${v}</span>`).join("")}</div>`; });
+  const row = (r, i) => `<td class="pos">${i + 1}</td><td>${who(r)}</td><td>${TAG[r.st]}</td><td class="sc">${r.aa.toFixed(3)}<small>${esc(r.best.comp)} · ${r.ncomps} comp${r.ncomps > 1 ? "s" : ""}</small></td>`;
+  row.cls = r => r.st === "in" || r.st === "lift" ? "in" : "";
+  return `<div class="intro"><b>Who's on course for the National Finals.</b> Each gymnast's best all-around score counts. The top ${n} ${st.g.toLowerCase()} in each subdivision go through,
+    with no more than 2 from one region (more only if there aren't enough gymnasts from other regions). Places are provisional until the last qualifying competition on 26 September.</div>
+    <div class="key"><span><span class="tag t-in">In</span> currently in a Finals place</span><span><span class="tag t-lift">In · limit lifted</span> not enough gymnasts from other regions</span>
+    <span><span class="tag t-cap">Region limit</span> would be in, but their region already has 2</span><span><span class="tag t-next">Next in line</span> first reserves</span>
+    <span><span class="dot" style="background:var(--red)"></span> dashed red line = the qualifying line</span></div>` +
+    cards(subs, row, s => `${s.rows.filter(r => r.st === "in" || r.st === "lift").length} of ${n} places · ${s.rows.length} gymnast${s.rows.length === 1 ? "" : "s"}`,
+          s => s.rows.reduce((a, r, i) => (r.st === "in" || r.st === "lift") ? i : a, -1)) +
+    `<div class="rules"><h3>How qualification works</h3>Each gymnast's best all-around score from any sanctioned 2027 NGL competition counts. The top 6 girls and top 3 boys in each subdivision
+    (level, age group and training division) qualify, with no more than 2 from any one region. A region can only have more than 2 if there aren't enough gymnasts from other regions to fill the places.
+    Region is the club's home region. Ties are split by the next best all-around score. Floor &amp; Vault and Mini Boys competitions don't count.</div>`;
 }
 
-/* ── Gymnast profile popup ── */
-function openProfile(memberId){
-  var info={memberId:memberId,club:"",ageCategory:"",level:"",country:"",region:"",trainingHrs:"",gender:""};
-  var allResults=[];var bestScores={};
-  competitions.forEach(function(comp){
-    comp.sheets.forEach(function(sh){
-      sh.entries.forEach(function(e){
-        if(e.memberId!==memberId)return;
-        if(e.club)info.club=e.club;if(e.ageCategory)info.ageCategory=e.ageCategory;
-        if(e.level)info.level=e.level;if(e.country)info.country=e.country;
-        if(e.region)info.region=e.region;if(e.trainingHrs)info.trainingHrs=e.trainingHrs;if(e.gender)info.gender=e.gender;
-        var score=parseFloat(e.score);
-        if(!isNaN(score)){
-          allResults.push({competition:comp.name,date:comp.date,displayDate:comp.displayDate,apparatus:sh.apparatus,score:score});
-          if(!bestScores[sh.apparatus]||score>bestScores[sh.apparatus])bestScores[sh.apparatus]=score;
-        }
-      });
-    });
-  });
-  allResults.sort(function(a,b){return a.date.localeCompare(b.date)||a.apparatus.localeCompare(b.apparatus);});
-  var total=0;Object.values(bestScores).forEach(function(s){total+=s;});total=Math.round(total*1000)/1000;
-  var apparatuses=Object.keys(bestScores).sort();
-  var progressionByApparatus={};
-  apparatuses.forEach(function(a){progressionByApparatus[a]=allResults.filter(function(r){return r.apparatus===a;}).map(function(r){return{date:r.displayDate,dateRaw:r.date,score:r.score};});});
-  var name=getName(memberId);
-  var html='<div class="profile-header"><div><div class="profile-id">Member ID: '+esc(memberId)+'</div><div class="profile-club">'+(name?esc(name)+' · ':'')+esc(info.club||"Unknown Club")+'</div></div><button class="profile-close" onclick="closeProfile()">×</button></div>';
-  html+='<div class="profile-body"><div class="profile-details">';
-  if(info.gender)html+=pill("Gender",info.gender);
-  if(info.ageCategory)html+=pill("Age Category",info.ageCategory);
-  if(info.level)html+=pill("Level",info.level);
-  if(info.country)html+=pill("Country",info.country);
-  if(info.region)html+=pill("Region",info.region);
-  if(info.trainingHrs)html+=pill("Training Hrs",info.trainingHrs);
-  html+=pill("Competitions",[...new Set(allResults.map(function(r){return r.competition;}))].length+"");
-  html+='</div>';
-  if(apparatuses.length){
-    html+='<div class="total-row"><div class="total-row-label">Total Score (Best per Apparatus)</div><div class="total-row-value">'+total.toFixed(3)+'</div></div>';
-    html+='<div class="profile-section"><div class="profile-section-title">Best Scores per Apparatus</div><div class="best-scores-grid">';
-    var maxScore=Math.max.apply(null,Object.values(bestScores));
-    apparatuses.forEach(function(a){var isTop=bestScores[a]===maxScore;html+='<div class="best-score-card'+(isTop?" top":"")+'"><div class="best-score-apparatus">'+esc(a)+'</div><div class="best-score-value">'+bestScores[a].toFixed(3)+'</div></div>';});
-    html+='</div></div>';
-  }
-  if(allResults.length>1)html+='<div class="profile-section"><div class="profile-section-title">Score Progression</div><div class="chart-wrap"><canvas id="profile-chart"></canvas></div></div>';
-  html+='<div class="profile-section"><div class="profile-section-title">All Results</div><table class="profile-table"><thead><tr><th>Competition</th><th>Date</th><th>Apparatus</th><th>Score</th></tr></thead><tbody>';
-  if(!allResults.length)html+='<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--text-light);">No scored results yet</td></tr>';
-  allResults.forEach(function(r){var isBest=bestScores[r.apparatus]===r.score;html+='<tr><td>'+esc(r.competition)+'</td><td>'+esc(r.displayDate||r.date)+'</td><td>'+esc(r.apparatus)+'</td><td><strong>'+r.score.toFixed(3)+'</strong>'+(isBest?'<span class="best-marker">★ Best</span>':'')+'</td></tr>';});
-  html+='</tbody></table></div></div>';
-  document.getElementById("profile-modal").innerHTML=html;
-  document.getElementById("profile-overlay").style.display="flex";
-  document.body.style.overflow="hidden";
-  if(allResults.length>1)setTimeout(function(){drawChart(progressionByApparatus,apparatuses);},50);
+function renderLeague() {
+  const subs = subdivisions(st.g, false), apps = st.g === "Boys" ? BOYS_APP : GIRLS_APP;
+  const short = {"Uneven Bars": "Bars", "Balance Beam": "Beam", "Parallel Bars": "P Bars", "High Bar": "H Bar"};
+  const row = (r, i) => `<td class="pos">${i + 1}</td><td>${who(r)}</td>` +
+    apps.map(a => `<td class="app" title="${a}">${short[a] || a}<br><b>${r.best.apps[a] != null ? r.best.apps[a].toFixed(3) : "–"}</b></td>`).join("") +
+    `<td class="sc">${r.aa.toFixed(3)}<small>${esc(r.best.comp)}</small></td>`;
+  row.cls = (r, i) => i < 3 ? "m" + (i + 1) : "";
+  return `<div class="intro"><b>National League Table.</b> Every gymnast ranked in their subdivision on their best all-around score of the season, with the piece scores from that competition.
+    Compete local, score national.</div>` + cards(subs, row, s => `${s.rows.length} gymnast${s.rows.length === 1 ? "" : "s"}`);
 }
-function pill(label,value){return'<div class="profile-pill"><div class="profile-pill-label">'+esc(label)+'</div><div class="profile-pill-value">'+esc(value)+'</div></div>';}
-function drawChart(progressionByApparatus,apparatuses){
-  var canvas=document.getElementById("profile-chart");if(!canvas)return;
-  var ctx=canvas.getContext("2d");var dpr=window.devicePixelRatio||1;
-  var w=canvas.parentElement.clientWidth,h=180;
-  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.scale(dpr,dpr);
-  var colors=["#c8102e","#1a2340","#b8972a","#22c55e","#8b5cf6","#f97316"];
-  var pad={top:16,right:16,bottom:40,left:48};var chartW=w-pad.left-pad.right,chartH=h-pad.top-pad.bottom;
-  var allScores=[];apparatuses.forEach(function(a){progressionByApparatus[a].forEach(function(p){allScores.push(p.score);});});
-  var minS=Math.max(0,Math.min.apply(null,allScores)-1),maxS=Math.max.apply(null,allScores)+1;
-  var allDatesRaw=[],allDates=[];
-  apparatuses.forEach(function(a){progressionByApparatus[a].forEach(function(p){if(allDatesRaw.indexOf(p.dateRaw)<0){allDatesRaw.push(p.dateRaw);allDates.push(p.date);}});});
-  var combined=allDatesRaw.map(function(d,i){return{raw:d,display:allDates[i]};});
-  combined.sort(function(a,b){return a.raw.localeCompare(b.raw);});
-  allDatesRaw=combined.map(function(x){return x.raw;});allDates=combined.map(function(x){return x.display;});
-  if(allDates.length<2)return;
-  ctx.strokeStyle="#e2e6ed";ctx.lineWidth=1;
-  for(var i=0;i<=4;i++){var y=pad.top+chartH-(chartH/4)*i;ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+chartW,y);ctx.stroke();ctx.fillStyle="#8a96a8";ctx.font="10px sans-serif";ctx.textAlign="right";ctx.fillText((minS+(maxS-minS)/4*i).toFixed(1),pad.left-6,y+4);}
-  ctx.fillStyle="#8a96a8";ctx.font="10px sans-serif";ctx.textAlign="center";
-  allDates.forEach(function(d,i){var x=pad.left+(i/(allDates.length-1))*chartW;ctx.fillText(d,x,h-pad.bottom+16);});
-  apparatuses.forEach(function(a,ai){
-    var pts=progressionByApparatus[a];if(pts.length<1)return;
-    ctx.strokeStyle=colors[ai%colors.length];ctx.lineWidth=2;ctx.lineJoin="round";ctx.beginPath();
-    pts.forEach(function(p,pi){var di=allDatesRaw.indexOf(p.dateRaw);var x=pad.left+(di/(allDatesRaw.length-1))*chartW;var y=pad.top+chartH-((p.score-minS)/(maxS-minS))*chartH;if(pi===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
-    pts.forEach(function(p){var di=allDatesRaw.indexOf(p.dateRaw);var x=pad.left+(di/(allDatesRaw.length-1))*chartW;var y=pad.top+chartH-((p.score-minS)/(maxS-minS))*chartH;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=colors[ai%colors.length];ctx.fill();});
-    ctx.fillStyle=colors[ai%colors.length];ctx.font="bold 10px sans-serif";ctx.textAlign="left";ctx.fillText(a,pad.left+ai*90,pad.top+10);
-  });
-}
-function closeProfile(e){if(e&&e.target!==document.getElementById("profile-overlay"))return;document.getElementById("profile-overlay").style.display="none";document.body.style.overflow="";}
 
-loadAll();
-</script>
-<script src="ngl-player-card.js"></script>
-</body>
-</html>
+function renderComps() {
+  if (!comps.length) return '<div class="empty">No competitions yet.</div>';
+  const list = comps.map((c, i) => `<div class="comp ${i === st.comp ? "on" : ""}" data-c="${i}"><b>${esc(c.name)}</b><span>${esc(fmtDate(c.date))} · ${c.gender} · ${c.results.length} gymnasts${c.full ? "" : " · not all-around"}</span></div>`).join("");
+  const c = comps[st.comp], apps = c.sheets.map(s => s.app);
+  if (c.gender !== st.g) { st.g = c.gender; syncSeg(); }
+  const evs = (c.full ? ["AA"] : []).concat(apps);
+  if (!evs.includes(st.ev)) st.ev = evs[0];
+  const seg = `<div class="seg" id="ev" style="margin:10px 0 4px">${evs.map(e => `<button data-e="${esc(e)}" class="${e === st.ev ? "on" : ""}">${e === "AA" ? "All-around" : esc(e)}</button>`).join("")}</div>`;
+  const m = {};
+  c.results.forEach(r => { const v = st.ev === "AA" ? r.aa : r.apps[st.ev]; if (v == null) return; const k = [r.level, r.age, r.hrs].join("|"); (m[k] = m[k] || []).push({...r, v}); });
+  const subs = Object.entries(m).map(([k, v]) => { const [level, age, hrs] = k.split("|"); return {key: "c" + st.comp + st.ev + k, level, age, hrs, rows: v.sort((a, b) => b.v - a.v)}; })
+    .sort((a, b) => a.level.localeCompare(b.level, undefined, {numeric: true}) || AGES.indexOf(a.age) - AGES.indexOf(b.age) || a.hrs.localeCompare(b.hrs));
+  const row = (r, i) => `<td class="pos">${i + 1}</td><td>${who(r)}</td><td class="sc">${r.v.toFixed(3)}</td>`;
+  row.cls = (r, i) => i < 3 ? "m" + (i + 1) : "";
+  return `<div class="comps">${list}</div>${seg}` + cards(subs, row, s => `${s.rows.length} gymnast${s.rows.length === 1 ? "" : "s"}`);
+}
+
+const fmtDate = d => d ? new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric"}) : "";
+function syncSeg() { [...document.getElementById("g").children].forEach(b => b.classList.toggle("on", b.dataset.v === st.g)); }
+
+function render() {
+  const T = {road: ["Road to the National Finals", "Live qualification table, updated after every competition."],
+             league: ["National League Table", "Every gymnast's best all-around score, by subdivision."],
+             comps: ["Competition Results", "Results from every NGL General League competition, by subdivision."]}[st.tab];
+  document.getElementById("title").textContent = T[0]; document.getElementById("sub").textContent = T[1];
+  [...document.getElementById("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.t === st.tab));
+  const out = st.tab === "road" ? renderRoad() : st.tab === "league" ? renderLeague() : renderComps();
+  const levels = [...new Set(gymnasts.filter(d => d.gender === st.g).map(d => d.level))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+  document.getElementById("lv").innerHTML = [`<button data-v="" class="${st.lv ? "" : "on"}">All levels</button>`]
+    .concat(levels.map(l => `<button data-v="${esc(l)}" class="${st.lv === l ? "on" : ""}">Level ${esc(l)}</button>`)).join("");
+  document.getElementById("out").innerHTML = out;
+}
+
+function profile(id) {
+  const g = gymnasts.find(x => x.id === id);
+  const rows = comps.flatMap(c => c.results.filter(r => r.id === id).map(r => ({c, r})));
+  if (!rows.length) return;
+  const any = g || rows[0].r;
+  document.getElementById("pr").innerHTML = `<div class="ch"><b>${esc(any.name || "Gymnast " + id)}</b><button class="x" id="px">Close</button></div>
+    <div style="padding:10px 14px;font-size:13px;color:#555">${esc(any.club)} · ${esc(any.region)} · Level ${esc(any.level)} · ${esc(any.age)} · ${esc(any.hrs)}${g ? ` · best all-around <b>${g.aa.toFixed(3)}</b>` : ""}</div>
+    <table>${rows.map(({c, r}) => `<tr><td><b>${esc(c.name)}</b><div class="cl">${esc(fmtDate(c.date))}</div></td><td class="app">${Object.entries(r.apps).map(([a, v]) => `${esc(a)} ${v.toFixed(3)}`).join("<br>")}</td><td class="sc">${r.aa != null ? r.aa.toFixed(3) : "–"}<small>${r.aa != null ? "all-around" : "not all-around"}</small></td></tr>`).join("")}</table>`;
+  document.getElementById("ov").classList.add("on");
+}
+
+document.getElementById("tabs").onclick = e => { const t = e.target.dataset.t; if (t) { st.tab = t; render(); history.replaceState(null, "", "#" + t); } };
+document.getElementById("g").onclick = e => { if (e.target.dataset.v) { st.g = e.target.dataset.v; st.lv = ""; syncSeg(); if (st.tab === "comps") { const i = comps.findIndex(c => c.gender === st.g); if (i >= 0) st.comp = i; } render(); } };
+document.getElementById("lv").onclick = e => { if (e.target.dataset.v !== undefined) { st.lv = e.target.dataset.v; render(); } };
+for (const id of ["age", "hrs", "reg", "club"]) document.getElementById(id).onchange = e => { st[id] = e.target.value; render(); };
+document.getElementById("q").oninput = e => { st.q = e.target.value; render(); };
+document.getElementById("out").onclick = e => {
+  const k = e.target.closest("[data-k]"), c = e.target.closest("[data-c]"), ev = e.target.closest("[data-e]"), nm = e.target.closest("[data-id]");
+  if (k) { st.open[k.dataset.k] = !st.open[k.dataset.k]; render(); }
+  else if (c) { st.comp = +c.dataset.c; st.lv = ""; render(); }
+  else if (ev) { st.ev = ev.dataset.e; render(); }
+  else if (nm) profile(nm.dataset.id);
+};
+document.getElementById("ov").onclick = e => { if (e.target.id === "ov" || e.target.id === "px") document.getElementById("ov").classList.remove("on"); };
+
+(async function boot() {
+  if (["road", "league", "comps"].includes(location.hash.slice(1))) st.tab = location.hash.slice(1);
+  const [, c, r] = await Promise.all([loadNames(), getJSON("corrections.json"), getJSON("reassignments.json")]);
+  if (c) corrections = b64json(c); if (r) reassign = b64json(r);
+  comps = await loadLive();
+  if (!comps.length) { example = true; comps = await loadExample(); document.getElementById("example").style.display = "block"; }
+  comps.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  buildGymnasts();
+  const fill = (id, vals) => document.getElementById(id).innerHTML += [...new Set(vals)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join("");
+  fill("club", gymnasts.map(g => g.club)); fill("reg", gymnasts.map(g => g.region));
+  const all = subdivisions("Girls", true).concat(subdivisions("Boys", true));
+  document.getElementById("s-in").textContent = all.reduce((a, s) => a + s.rows.filter(r => r.st === "in" || r.st === "lift").length, 0);
+  document.getElementById("s-gym").textContent = gymnasts.length;
+  document.getElementById("s-comps").textContent = comps.length;
+  if (!comps.length) { document.getElementById("out").innerHTML = '<div class="empty">Results will appear here after the first competition.</div>'; return; }
+  render();
+})();
+</script></body></html>
