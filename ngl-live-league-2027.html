@@ -9,6 +9,7 @@
 body{margin:0;font-family:Roboto,Arial,sans-serif;color:var(--ink);background:var(--soft);font-size:14px}
 .bar{display:flex;height:6px}.bar i{flex:1}
 .wrap{max-width:1100px;margin:0 auto}
+.empty.wait{padding:46px 20px;max-width:620px;margin:20px auto;line-height:1.55}.empty.wait b{display:block;font:900 26px 'Roboto Condensed',Roboto,Arial,sans-serif;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
 .example{background:#fbd43a;color:var(--navy);text-align:center;font-size:13px;font-weight:700;padding:7px 12px;display:none}
 header{background:var(--navy);color:#fff;padding:18px 20px 0}
 header .k{font:700 11px Roboto;letter-spacing:.18em;text-transform:uppercase;color:#9fd3ff}
@@ -112,8 +113,8 @@ footer{text-align:center;color:#888;font-size:12px;padding:0 20px 30px}
 <script>
 /* ── Where the data comes from ──
    Live: Elevien results synced into elevien-data-2027/*.json (same files and format as before).
-   Until the first 2027 competition is synced, the page shows the 2026 season's results (the *_results.xlsx files
-   in the repo root) as a labelled example of the 2027 rules. */
+   Until the first 2027 competition is synced, every tab says it is waiting for scores. Add ?example=1 to see the 2026 season's
+   results (the *_results.xlsx files in the repo root) as a labelled example of the 2027 rules (used for the clubs' brief). */
 const USER = "Davidcbrooke", REPO = "GYMNASTICS-RESULTS", BRANCH = "main", DATA_DIR = "elevien-data-2027";
 const RAW = `https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/`, API = `https://api.github.com/repos/${USER}/${REPO}/contents/`;
 const GIRLS_APP = ["Vault", "Uneven Bars", "Balance Beam", "Floor"], BOYS_APP = ["Floor", "Pommel", "Rings", "Vault", "Parallel Bars", "High Bar"];
@@ -320,13 +321,20 @@ function renderComps() {
 const fmtDate = d => d ? new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric"}) : "";
 function syncSeg() { [...document.getElementById("g").children].forEach(b => b.classList.toggle("on", b.dataset.v === st.g)); }
 
+function waiting() {   // before the first 2027 competition: each tab says what will appear and when
+  const W = {road: "The Road to the Finals table starts with the first competition on 7 February 2027. Every gymnast's best all-around score will count, and the top places in each subdivision will show here.",
+             league: "The 2027 National League Table starts with the first competition on 7 February 2027. Every gymnast will be ranked in their subdivision on their best all-around score of the season.",
+             comps: "Results from every 2027 NGL General League competition will appear here, starting on 7 February 2027."}[st.tab];
+  return `<div class="empty wait"><b>Waiting for scores</b>${W}</div>`;
+}
+
 function render() {
   const T = {road: ["Road to the National Finals", "Live qualification table, updated after every competition."],
              league: ["National League Table", "Every gymnast's best all-around score, by subdivision."],
              comps: ["Competition Results", "Results from every NGL General League competition, by subdivision."]}[st.tab];
   document.getElementById("title").textContent = T[0]; document.getElementById("sub").textContent = T[1];
   [...document.getElementById("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.t === st.tab));
-  const out = st.tab === "road" ? renderRoad() : st.tab === "league" ? renderLeague() : renderComps();
+  const out = !comps.length ? waiting() : st.tab === "road" ? renderRoad() : st.tab === "league" ? renderLeague() : renderComps();
   const levels = [...new Set(gymnasts.filter(d => d.gender === st.g).map(d => d.level))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
   document.getElementById("lv").innerHTML = [`<button data-v="" class="${st.lv ? "" : "on"}">All levels</button>`]
     .concat(levels.map(l => `<button data-v="${esc(l)}" class="${st.lv === l ? "on" : ""}">Level ${esc(l)}</button>`)).join("");
@@ -363,7 +371,7 @@ document.getElementById("ov").onclick = e => { if (e.target.id === "ov" || e.tar
   const [, c, r] = await Promise.all([loadNames(), getJSON("corrections.json"), getJSON("reassignments.json")]);
   if (c) corrections = b64json(c); if (r) reassign = b64json(r);
   comps = await loadLive();
-  if (!comps.length) { example = true; comps = await loadExample(); document.getElementById("example").style.display = "block"; }
+  if (!comps.length && /[?&]example=1/.test(location.search)) { example = true; comps = await loadExample(); document.getElementById("example").style.display = "block"; }
   comps.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   buildGymnasts();
   const fill = (id, vals) => document.getElementById(id).innerHTML += [...new Set(vals)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join("");
@@ -372,7 +380,6 @@ document.getElementById("ov").onclick = e => { if (e.target.id === "ov" || e.tar
   document.getElementById("s-in").textContent = all.reduce((a, s) => a + s.rows.filter(r => r.st === "in" || r.st === "lift").length, 0);
   document.getElementById("s-gym").textContent = gymnasts.length;
   document.getElementById("s-comps").textContent = comps.length;
-  if (!comps.length) { document.getElementById("out").innerHTML = '<div class="empty">Results will appear here after the first competition.</div>'; return; }
   render();
 })();
 </script></body></html>
