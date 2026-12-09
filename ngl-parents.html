@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -64,40 +64,28 @@ footer{text-align:center;color:#b9bbdc;font-size:14px;padding:10px 16px 30px}foo
 </div></div></div>
 <main class="wrap">
   <h1>Follow your gymnast’s season</h1>
-  <p class="lead">Live results from every NGL competition, the National League Table and the Training League, all in one place.</p>
+  <p class="lead">Results, the National League Table, the Road to the National Finals and the Training League are in the NGL app, with your gymnast’s own programme.</p>
   <div class="club fam" style="margin:0 0 22px;background:#fff;color:var(--navy);border-top:5px solid var(--red)">
-    <div><h3 style="color:var(--navy)">Join the NGL Family Hub</h3><p style="color:var(--muted)">Your gymnast's family apps, results and league tables in one place. Register with your club's family code.</p></div>
-    <a class="btn" href="https://club.nationalgymnasticsleague.co.uk/family/" target="_top">Register for the Family Hub</a>
+    <div><h3 style="color:var(--navy)">Get the NGL app</h3><p style="color:var(--muted)">Install the NGL app on your phone and enter the code your gymnast’s club gives you. Each programme has its own code.</p></div>
+    <a class="btn" href="https://club.nationalgymnasticsleague.co.uk/" target="_top">Open the NGL app</a>
+  </div>
+  <div class="tiles">
+    <div class="tile" style="--c:var(--gl)">
+      <span class="ic" aria-hidden="true">🏆</span><h2>General League</h2>
+      <p>Your gymnast’s General Skills Book to fill in, live results, the National League Table by subdivision and the Road to the National Finals.</p>
+      <span class="go">With your club’s General League code</span></div>
+    <div class="tile" style="--c:#E88230">
+      <span class="ic" aria-hidden="true">⭐</span><h2>Recreational</h2>
+      <p>What your child is working on this fortnight, their award book progress and the Ruby to Indigo competitions.</p>
+      <span class="go">With your club’s Recreational code</span></div>
+    <div class="tile" style="--c:#0f6bac">
+      <span class="ic" aria-hidden="true">⚡</span><h2>Training League</h2>
+      <p>12 strength, speed and power challenges for boys and girls, filmed in training, with every gymnast’s NGL Profile Card ratings.</p>
+      <span class="go">Inside the General League</span></div>
   </div>
   <div class="seasons" role="tablist" aria-label="Season">
-    <button type="button" data-season="2026" aria-pressed="true">2026 season</button>
-    <button type="button" data-season="2027" aria-pressed="false">2027 season</button>
-  </div>
-  <div class="tiles" data-for="2026">
-    <a class="tile" style="--c:var(--gl)" href="https://www.nationalgymnasticsleague.co.uk/resultsandleaguetable" target="_top">
-      <span class="ic" aria-hidden="true">🏆</span><h2>Results &amp; league table</h2>
-      <p>Every result from this season’s competitions and the 2026 National League Table.</p>
-      <span class="go">See the 2026 results →</span></a>
-    <a class="tile" style="--c:#0f6bac" href="https://davidcbrooke.github.io/GYMNASTICS-RESULTS/national-qualifier.html" target="_blank" rel="noopener">
-      <span class="ic" aria-hidden="true">🎟️</span><h2>National Qualifiers</h2>
-      <p>Who has qualified to represent their region at the NGL National Finals 2026.</p>
-      <span class="go">See the qualifiers →</span></a>
-    <div class="tile" style="--c:var(--red)">
-      <span class="soon">Coming soon</span><h2>Your gymnast’s hub</h2>
-      <p>Your gymnast’s own General League Hub: their NGL Profile Card, scores, stats and upcoming competitions. Your club will send you the details.</p></div>
-  </div>
-  <div class="tiles" data-for="2027" hidden>
-    <a class="tile" style="--c:var(--gl)" href="https://www.nationalgymnasticsleague.co.uk/2027-season-results-and-league-table" target="_top">
-      <span class="ic" aria-hidden="true">🏆</span><h2>Results &amp; league table</h2>
-      <p>Live results on competition day, the 2027 National League Table and regional qualification for the NGL National Finals.</p>
-      <span class="go">See the 2027 league table →</span></a>
-    <a class="tile" style="--c:#0f6bac" href="https://www.nationalgymnasticsleague.co.uk/training-league" target="_top">
-      <span class="ic" aria-hidden="true">⚡</span><h2>Training League</h2>
-      <p>13 strength, speed and power challenges for boys and girls, filmed in training. See the table and every gymnast’s NGL Profile Card ratings.</p>
-      <span class="go">See the Training League →</span></a>
-    <div class="tile" style="--c:var(--red)">
-      <span class="soon">Coming soon</span><h2>Your gymnast’s hub</h2>
-      <p>Your gymnast’s own General League Hub: their NGL Profile Card, scores, stats and upcoming competitions. Your club will send you the details.</p></div>
+    <button type="button" data-season="2026" aria-pressed="false">2026 season</button>
+    <button type="button" data-season="2027" aria-pressed="true">2027 season</button>
   </div>
   <section class="dates">
     <h2 class="dh">Competition dates <span id="dSeason">2026</span></h2>
@@ -112,7 +100,7 @@ footer{text-align:center;color:#b9bbdc;font-size:14px;padding:10px 16px 30px}foo
 </div>
 <script>
 /* Competition dates: read straight from the NGL booking system (public list of competitions) */
-var COMPS = null, SEASON = '2026';
+var COMPS = null, SEASON = '2027';
 var PW = {general:{n:'General League', c:'#0071B3'}, recreational:{n:'Recreational', c:'#E88230'}, performance:{n:'Performance League', c:'#01AFB8'}};
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function val(f){ if(!f) return ''; return f.stringValue != null ? f.stringValue : f.integerValue != null ? f.integerValue : f.booleanValue != null ? f.booleanValue : ''; }
