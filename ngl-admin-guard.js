@@ -51,6 +51,9 @@
   ---------------------------------------------------------------
 */
 (function () {
+  // RETIRED 15 Dec 2026 (Dave): the old Admin Hub tools are replaced by NGL Admin in the Club Hub. Every page using this guard goes there.
+  window.top.location.replace("https://club.nationalgymnasticsleague.co.uk/#/admin");
+  return;
   var HUB_URL = "NGL_Admin_Hub.html";
   var USERS = "ngl_admin_users";
   // data-section can list several ids ("music musicplayer"): any one of them gives access.
