@@ -11,7 +11,10 @@ Triggered when Dave asks Claude: "Update the NGL competitions from Elevien".
    {"body":{"apparatusTracks":[{"apparatusName":"Floor (W)","contestantSlots":[{"contestantId","displayName","clubName","bibNumber"}]}]}}.
 5. (Recreational competitions are skipped: no floor music. See NO_MUSIC in the script.)
    `python3 tools/elevien_music_import.py INDEX.json EVENT_DIR --out ngl-music-comps.js`
-   It prints each competition with new/withdrawn counts. Commit and push ngl-music-comps.js.
+   It prints each competition with new/withdrawn counts.
+   PRIVATE: ngl-music-comps.js holds gymnasts' names. Never commit it (this repo is public). Work on it in a private folder:
+   first rebuild it from the Club Hub database (`musicComps/{compKey}` = {json, updatedAt}), then, signed in as an NGL owner or admin,
+   save each competition back to `musicComps/{compKey}` as {json: JSON.stringify(comp), updatedAt}.
 6. Floor order (once a competition has a schedule in Elevien): in Dave's Chrome (Claude in Chrome, signed in to Elevien) open
    `https://app.elevien.com/admin/<tournamentId>/schedule` for each session and save the page text to a file
    (apparatus headers with group sizes, then every gymnast as "<n> <First Last>"). Then

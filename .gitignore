@@ -1,0 +1,7 @@
+# Gymnasts' names and results never go in this public repo. They live in the Club Hub database (NGL Admin).
+*.xlsx
+ngl-music-comps.js
+corrections.json
+reassignments.json
+unavailable.json
+elevien-data*/*.json
