@@ -26,7 +26,7 @@
   + '.nglc-s{font-family:"Roboto Condensed",Arial Narrow,sans-serif;font-weight:700;font-size:12px;letter-spacing:3px;color:#c9cbee;text-transform:uppercase}'
   + '.nglc-wrap{text-align:center;padding:8px 0}'
   + '.nglc-float{position:fixed;right:18px;bottom:18px;z-index:9998;transform-origin:right bottom;scale:.72}'
-  + '@media(max-width:600px){.nglc-float{scale:.52;right:8px;bottom:8px}}'
+  + '@media(max-width:767px){.nglc-float{position:relative;right:auto;bottom:auto;scale:none;display:flex;width:max-content;margin:24px auto}}'
   + '.nglc-m{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(10,8,34,.82);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}'
   + '.nglc-m.on{opacity:1;pointer-events:auto}'
   + '.nglc-f{position:relative;width:min(92vw,calc(88vh*0.8));aspect-ratio:4/5;transform:scale(.94);transition:transform .35s cubic-bezier(.2,.8,.2,1)}'
