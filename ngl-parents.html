@@ -92,7 +92,7 @@ footer{text-align:center;color:#b9bbdc;font-size:14px;padding:10px 16px 30px}foo
     <div id="dList"><p class="dmuted">Loading the competition dates…</p></div>
   </section>
   <div class="club">
-    <div><h3>Is your gymnast’s club in the NGL?</h3><p>The NGL is exclusively for British Gymnastics clubs. Tell your club about it: registering is free and takes 30 seconds.</p></div>
+    <div><h3>Is your gymnast’s club in the NGL?</h3><p>The NGL is exclusively for British Gymnastics clubs. Tell your club about it: registering is free and takes about a minute.</p></div>
     <a class="btn" href="https://club.nationalgymnasticsleague.co.uk/#register" target="_top">Clubs: register here</a>
   </div>
 </main>
@@ -104,6 +104,8 @@ var COMPS = null, SEASON = '2027';
 var PW = {general:{n:'General League', c:'#0071B3'}, recreational:{n:'Recreational', c:'#E88230'}, performance:{n:'Performance League', c:'#01AFB8'}};
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function val(f){ if(!f) return ''; return f.stringValue != null ? f.stringValue : f.integerValue != null ? f.integerValue : f.booleanValue != null ? f.booleanValue : ''; }
+/* Names as parents see them: no region, no "(Copy)". Display only: the booking list keeps its own names, which other tools match on. */
+function showName(n){ return String(n).replace(/^[a-z ]+ region\s*,\s*/i, '').replace(/\s*\(copy\)\s*$/i, '').replace(/open to all regions/i, 'ALL REGIONS WELCOME').replace(/^(\d[\d\s&+-]*?)\s*yrs\b/i, 'AGES $1'); }
 function drawDates(){
   var el = document.getElementById('dList'); document.getElementById('dSeason').textContent = SEASON;
   if(COMPS === null) return;
@@ -112,7 +114,7 @@ function drawDates(){
   if(!list.length){ el.innerHTML = '<p class="dmuted">' + (SEASON === '2026' ? 'No more competitions this season.' : 'The 2027 dates will appear here.') + '</p>'; return; }
   el.innerHTML = list.map(function(c){ var p = PW[c.pw] || PW.general, g = c.gender === 'girls' ? 'Girls' : c.gender === 'boys' ? 'Boys' : '';
     return '<div class="dcomp" style="--c:' + p.c + '"><div class="d"><span>' + c.d.toLocaleDateString('en-GB', {month:'short'}) + '</span><b>' + c.d.getDate() + '</b><span>' + c.d.toLocaleDateString('en-GB', {weekday:'short'}) + '</span></div>' +
-      '<div><h3>' + esc(c.name) + '</h3><div class="m"><span class="tag">' + p.n + '</span>' + (g ? esc(g) + ' · ' : '') + esc(c.venue || 'Venue to be confirmed') + '</div></div></div>'; }).join('');
+      '<div><h3>' + esc(showName(c.name)) + '</h3><div class="m"><span class="tag">' + p.n + '</span>' + (g ? esc(g) + ' · ' : '') + esc(c.venue || 'Venue to be confirmed') + '</div></div></div>'; }).join('');
 }
 fetch('https://firestore.googleapis.com/v1/projects/saadi-rotation/databases/(default)/documents/ngl_competitions?pageSize=300&key=AIzaSyDV7BuYhSjji9DQDjih5a6Ms7G-SVZpKw4')
   .then(function(r){ return r.json(); })
