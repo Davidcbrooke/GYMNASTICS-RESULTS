@@ -123,19 +123,34 @@ function getSessionLoc(s, week){
   return s.location;
 }
 
-// Recreational half term (from the club's term dates): returns the date classes restart, or null
-function halfTermBack(){
-  if(!TERM || !TERM.start || !TERM.halfTerm) return null;
-  var day=86400000, mon=function(x){var d=new Date(x);d.setDate(d.getDate()-(d.getDay()+6)%7);d.setHours(0,0,0,0);return d;};
-  var h=mon(TERM.halfTerm+'T00:00:00'), now=new Date();
-  return (now>=h && now<new Date(h.getTime()+7*day)) ? new Date(h.getTime()+7*day) : null;
+// Term dates: the same rule as js/term-dates.js in the NGL app (change them together). Weeks run Monday to Sunday and half term
+// doesn't count; a term that starts on a Saturday or Sunday counts from that day, so every class has its first lesson in Week 1.
+// TERM.next is next term, waiting: it takes over when this one finishes.
+var DAYMS=86400000;
+function dn(d){ return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/DAYMS); }
+function isoDn(s){ var p=String(s).slice(0,10).split('-').map(Number); return Math.round(Date.UTC(p[0],p[1]-1,p[2])/DAYMS); }
+function dowMon(n){ return (n+3)%7; }                              // 0 = Monday
+function anchorDn(start){ var n=isoDn(start); return dowMon(n)>=5 ? n : n-dowMon(n); }
+function termPos(t){
+  var a=anchorDn(t.start), n=dn(new Date()), h=null;
+  if(t.halfTerm){ h=isoDn(t.halfTerm); h-=dowMon(h); }
+  var u=h===null?null:new Date((h+7)*DAYMS), half=h!==null && n>=h && n<h+7;
+  return {wk:Math.floor((n-a)/7)+1-(h!==null && n>=h+7?1:0), back:half?new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()):null};
 }
+function curTerm(){
+  if(!TERM || !TERM.next || !TERM.next.start) return TERM;
+  if(TERM.start && termPos(TERM).wk<=(+TERM.weeks||14) && dn(new Date())<anchorDn(TERM.next.start)) return TERM;
+  return Object.assign({}, TERM, {halfTerm:''}, TERM.next, {next:null});
+}
+// Recreational half term: returns the date classes restart, or null
+function halfTermBack(){ var t=curTerm(); return t && t.start && t.halfTerm ? termPos(t).back : null; }
 function detectWeek(){
   // Recreational clubs: from the club's term dates
-  if(TERM && TERM.start){
-    var day=86400000, start=(function(x){var d=new Date(x);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;})(TERM.start+'T00:00:00'), wk=Math.floor((new Date()-start)/(7*day))+1;
-    if(TERM.halfTerm){ var hw=Math.floor((new Date(TERM.halfTerm+'T00:00:00')-start)/(7*day))+1; if(wk>hw) wk-=1; }
-    if(wk>=1 && wk<=TERM.weeks){ if(wk>TERM.weeks-2) return wk===TERM.weeks-1?'A':'B'; return (wk-1)%2===0?'A':'B'; }
+  var t=curTerm();
+  if(t && t.start){
+    var wk=termPos(t).wk, W=+t.weeks||14;
+    if(wk<1) return 'A';                                          // before term: the first week is Rotation Week A
+    if(wk<=W){ if(wk>W-2) return wk===W-1?'A':'B'; return (wk-1)%2===0?'A':'B'; }
   }
   var d=new Date();
   var weekNum=Math.floor((d-new Date(d.getFullYear(),0,1))/(7*86400000));
@@ -146,11 +161,9 @@ function detectWeek(){
 // Rotation Week A on the first week of each block and B on the second; the last two weeks are assessment.
 // Returns e.g. "Week 9 and 10, Rotation Week A", or just "Rotation Week A" when the club has no term dates.
 function termLabel(){
-  var plan = 'Rotation Week ' + detectWeek();
-  if(!(TERM && TERM.start && TERM.weeks)) return plan;
-  var day=86400000, start=(function(x){var d=new Date(x);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;})(TERM.start+'T00:00:00'), wk=Math.floor((new Date()-start)/(7*day))+1;
-  if(TERM.halfTerm){ var hw=Math.floor((new Date(TERM.halfTerm+'T00:00:00')-start)/(7*day))+1; if(wk>hw) wk-=1; }
-  var W=TERM.weeks;
+  var plan = 'Rotation Week ' + detectWeek(), t=curTerm();
+  if(!(t && t.start && t.weeks)) return plan;
+  var wk=termPos(t).wk, W=t.weeks;
   if(wk<1 || wk>W) return plan;
   if(wk>W-2) return 'Assessment Week '+(W-1)+' and '+W+', '+plan;
   var w1 = wk%2 ? wk : wk-1;
